@@ -1,0 +1,17 @@
+{
+  "name": "fog-shader-effect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Escena 3D de niebla con shader GLSL a medida sobre p5.js/WebGL",
+  "scripts": {
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
+    "serve": "npx serve src"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.0.0"
+  }
+}

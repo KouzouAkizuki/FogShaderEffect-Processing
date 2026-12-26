@@ -1,0 +1,8 @@
+# Vendorizado: bundle minificado de p5.js, no formatear
+src/libraries/
+
+# Artefactos generados
+coverage/
+playwright-report/
+test-results/
+node_modules/
