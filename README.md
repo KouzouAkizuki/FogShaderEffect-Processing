@@ -46,15 +46,15 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
 
 Los `<script>` de [`index.html`](src/index.html:10) se cargan **en orden de dependencias** y con query `?v=N` para forzar recarga de caché en cada versión:
 
-| Orden | Archivo | Rol |
-|---|---|---|
-| 1 | [`libraries/p5.min.js`](src/libraries/p5.min.js) | Librería gráfica |
-| 2 | [`config.js`](src/config.js) | Constantes y estado global |
-| 3 | [`fog.js`](src/fog.js) | Shader de niebla |
-| 4 | [`textures.js`](src/textures.js) | Texturas procedurales |
-| 5 | [`entities.js`](src/entities.js) | Entidades y generación de escena |
-| 6 | [`ui.js`](src/ui.js) | Interfaz de niebla |
-| 7 | [`main.js`](src/main.js) | Orquestación (setup / draw) |
+| Orden | Archivo                                          | Rol                              |
+| ----- | ------------------------------------------------ | -------------------------------- |
+| 1     | [`libraries/p5.min.js`](src/libraries/p5.min.js) | Librería gráfica                 |
+| 2     | [`config.js`](src/config.js)                     | Constantes y estado global       |
+| 3     | [`fog.js`](src/fog.js)                           | Shader de niebla                 |
+| 4     | [`textures.js`](src/textures.js)                 | Texturas procedurales            |
+| 5     | [`entities.js`](src/entities.js)                 | Entidades y generación de escena |
+| 6     | [`ui.js`](src/ui.js)                             | Interfaz de niebla               |
+| 7     | [`main.js`](src/main.js)                         | Orquestación (setup / draw)      |
 
 > La carpeta [`src/`](src/) **es la raíz del sitio publicado**: los paths relativos dentro de [`index.html`](src/index.html) asumen que se sirve desde ahí.
 

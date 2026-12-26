@@ -1,7 +1,7 @@
 name: Reportar un bug
 description: Algo no funciona como se espera en la demo o al correr el proyecto localmente
-title: "[bug]: "
-labels: ["bug"]
+title: '[bug]: '
+labels: ['bug']
 body:
   - type: markdown
     attributes:

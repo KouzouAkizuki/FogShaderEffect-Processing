@@ -25,7 +25,7 @@ Abre `http://localhost:8000` (o el puerto que indique `serve`). Requiere un nave
 
 ### 1. Orden de los `<script>`
 
-Los scripts se cargan como *scripts clásicos* (sin `type="module"`) **en orden de dependencias**, y cada uno depende de los anteriores:
+Los scripts se cargan como _scripts clásicos_ (sin `type="module"`) **en orden de dependencias**, y cada uno depende de los anteriores:
 
 1. [`libraries/p5.min.js`](src/libraries/p5.min.js) — la librería (siempre primero)
 2. [`config.js`](src/config.js) — constantes y estado global
@@ -76,9 +76,5 @@ Un commit = un cambio cohesionado. Evita mezclar formateo masivo con cambios de 
 
 ## Reportar problemas y proponer cambios
 
-- **Bugs**: usa la plantilla de *issue* de bug ([`.github/ISSUE_TEMPLATE/bug_report.yml`](.github/ISSUE_TEMPLATE/bug_report.yml)) e incluye navegador, sistema operativo y si el fallo ocurre con `file://` o con servidor.
-- **Cambios**: abre un *pull request* rellenando la plantilla ([`.github/pull_request_template.md`](.github/pull_request_template.md)) y pasando la checklist de documentación.
-
-## Código de conducta
-
-Este proyecto se adhiere al [Código de Conducta de Contributor Covenant 2.1](CODE_OF_CONDUCT.md). Al participar, aceptas sus términos.
+- **Bugs**: usa la plantilla de _issue_ de bug ([`.github/ISSUE_TEMPLATE/bug_report.yml`](.github/ISSUE_TEMPLATE/bug_report.yml)) e incluye navegador, sistema operativo y si el fallo ocurre con `file://` o con servidor.
+- **Cambios**: abre un _pull request_ rellenando la plantilla ([`.github/pull_request_template.md`](.github/pull_request_template.md)) y pasando la checklist de documentación.

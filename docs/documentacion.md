@@ -23,6 +23,7 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
   - [Interacción (panel de niebla)](#interacción-panel-de-niebla)
 - [Parámetros clave](#parámetros-clave)
 - [Rendimiento y soporte móvil](#rendimiento-y-soporte-móvil)
+- [Herramientas de desarrollo](#herramientas-de-desarrollo)
 - [Despliegue](#despliegue)
 - [Licencia](#licencia)
 
@@ -30,14 +31,17 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
 
 ## Documentos del repositorio
 
-| Documento | Propósito |
-|---|---|
-| [`README.md`](../README.md) | Portada pública: características, estructura, cómo correrlo, badges y despliegue |
-| [`docs/documentacion.md`](documentacion.md) | **Fuente de verdad interna** (este archivo): cómo funciona la escena por dentro |
-| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Cómo contribuir: licencia, correr localmente, orden de `<script>`, sintonizado en `config.js`, bump de `?v=N`, commits |
-| [`.github/ISSUE_TEMPLATE/bug_report.yml`](../.github/ISSUE_TEMPLATE/bug_report.yml) | Plantilla de reporte de bug (entorno, pasos, consola) |
-| [`.github/pull_request_template.md`](../.github/pull_request_template.md) | Plantilla de pull request (qué cambia, cómo se probó, checklist de docs) |
-| [`LICENSE`](../LICENSE) | Licencia AGPL-3.0 del proyecto |
+| Documento                                                                           | Propósito                                                                                                              |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [`README.md`](../README.md)                                                         | Portada pública: características, estructura, cómo correrlo, badges y despliegue                                       |
+| [`docs/documentacion.md`](documentacion.md)                                         | **Fuente de verdad interna** (este archivo): cómo funciona la escena por dentro                                        |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md)                                             | Cómo contribuir: licencia, correr localmente, orden de `<script>`, sintonizado en `config.js`, bump de `?v=N`, commits |
+| [`.github/ISSUE_TEMPLATE/bug_report.yml`](../.github/ISSUE_TEMPLATE/bug_report.yml) | Plantilla de reporte de bug (entorno, pasos, consola)                                                                  |
+| [`.github/pull_request_template.md`](../.github/pull_request_template.md)           | Plantilla de pull request (qué cambia, cómo se probó, checklist de docs)                                               |
+| [`package.json`](../package.json)                                                   | Scripts de desarrollo (lint, format, serve) y devDependencies                                                          |
+| [`eslint.config.js`](../eslint.config.js)                                           | Configuración flat de ESLint (globals de p5 y del proyecto)                                                            |
+| [`.prettierrc`](../.prettierrc) / [`.prettierignore`](../.prettierignore)           | Estilo de formato y rutas excluidas                                                                                    |
+| [`LICENSE`](../LICENSE)                                                             | Licencia AGPL-3.0 del proyecto                                                                                         |
 
 ## Correr localmente
 
@@ -65,9 +69,15 @@ Y abrir `http://localhost:8000` en el navegador. Requiere soporte WebGL.
 │   │   └── bug_report.yml
 │   ├── pull_request_template.md
 │   └── workflows/
+│       ├── ci.yml
 │       └── deploy.yml
+├── .prettierrc
+├── .prettierignore
 ├── CONTRIBUTING.md
+├── eslint.config.js
 ├── LICENSE
+├── package.json
+├── package-lock.json
 ├── README.md
 ├── docs/
 │   └── documentacion.md
@@ -83,19 +93,21 @@ Y abrir `http://localhost:8000` en el navegador. Requiere soporte WebGL.
     └── main.js
 ```
 
+`node_modules/` no se versiona (está en [`.gitignore`](../.gitignore)); `package-lock.json` sí, para que CI reproduzca la instalación exacta con `npm ci`.
+
 Los `<script>` de [`index.html`](../src/index.html:10) se cargan **en orden de dependencias** y con query `?v=N` para forzar recarga de caché en cada versión:
 
 > **Vendorizado:** [`libraries/p5.min.js`](../src/libraries/p5.min.js) (p5.js 1.10.0, licencia LGPL-2.1) se incluye tal cual desde la distribución oficial. **No editar** ni formatear: al ser un bundle minificado de ~1,2 MB, cualquier cambio local se pierde al actualizar la librería y ensucia los diffs. Las herramientas del repo (lintado, formateo, cobertura) lo excluyen.
 
-| Orden | Archivo | Rol |
-|---|---|---|
-| 1 | [`libraries/p5.min.js`](../src/libraries/p5.min.js) | Librería gráfica (**vendorizado**, no editar) |
-| 2 | [`config.js`](../src/config.js) | Constantes y estado global |
-| 3 | [`fog.js`](../src/fog.js) | Shader de niebla |
-| 4 | [`textures.js`](../src/textures.js) | Texturas procedurales |
-| 5 | [`entities.js`](../src/entities.js) | Entidades y generación de escena |
-| 6 | [`ui.js`](../src/ui.js) | Interfaz de niebla |
-| 7 | [`main.js`](../src/main.js) | Orquestación (setup / draw) |
+| Orden | Archivo                                             | Rol                                           |
+| ----- | --------------------------------------------------- | --------------------------------------------- |
+| 1     | [`libraries/p5.min.js`](../src/libraries/p5.min.js) | Librería gráfica (**vendorizado**, no editar) |
+| 2     | [`config.js`](../src/config.js)                     | Constantes y estado global                    |
+| 3     | [`fog.js`](../src/fog.js)                           | Shader de niebla                              |
+| 4     | [`textures.js`](../src/textures.js)                 | Texturas procedurales                         |
+| 5     | [`entities.js`](../src/entities.js)                 | Entidades y generación de escena              |
+| 6     | [`ui.js`](../src/ui.js)                             | Interfaz de niebla                            |
+| 7     | [`main.js`](../src/main.js)                         | Orquestación (setup / draw)                   |
 
 ## Cómo funciona
 
@@ -127,13 +139,13 @@ Resultado: cada pixel se mezcla con el color de la niebla según su distancia a 
 
 [`makeTextures()`](../src/textures.js:10) genera las 5 texturas en `setup()` con `createGraphics()` y `pixelDensity(1)`, píxel por píxel:
 
-| Textura | Tamaño | Apariencia |
-|---|---|---|
-| [`makeGrassTex()`](../src/textures.js:25) | 512×512 | Césped: manchas grandes claras/oscuras + grano fino |
-| [`makePathTex()`](../src/textures.js:45) | 256×256 | Camino de tierra/grava con borde oscuro arriba/abajo |
-| [`makeTreeTex()`](../src/textures.js:71) | 256×256 | Hoja verde en bandas, más oscura hacia abajo |
-| [`makeTrunkTex()`](../src/textures.js:96) | 128×256 | Corteza marrón con vetas, más oscura en la base |
-| [`makeRockTex()`](../src/textures.js:120) | 128×128 | Roca gris con dos escalas de ruido |
+| Textura                                   | Tamaño  | Apariencia                                           |
+| ----------------------------------------- | ------- | ---------------------------------------------------- |
+| [`makeGrassTex()`](../src/textures.js:25) | 512×512 | Césped: manchas grandes claras/oscuras + grano fino  |
+| [`makePathTex()`](../src/textures.js:45)  | 256×256 | Camino de tierra/grava con borde oscuro arriba/abajo |
+| [`makeTreeTex()`](../src/textures.js:71)  | 256×256 | Hoja verde en bandas, más oscura hacia abajo         |
+| [`makeTrunkTex()`](../src/textures.js:96) | 128×256 | Corteza marrón con vetas, más oscura en la base      |
+| [`makeRockTex()`](../src/textures.js:120) | 128×128 | Roca gris con dos escalas de ruido                   |
 
 Todas usan [`tileNoise()`](../src/textures.js:19): muestrea `noise()` con **coordenadas espejadas** (`min(x, S−x)`) de modo que el ruido es **teselable sin costuras** al aplicar `textureWrap(REPEAT)`. La semilla [`NOISE_SEED`](../src/config.js:2) (42) hace la generación determinista entre cargas.
 
@@ -163,10 +175,10 @@ La escena se completa con:
 
 [`initFogUI()`](../src/ui.js:4) construye por DOM (sin texturas, sin pipeline WebGL) un panel fijo con dos sliders:
 
-| Control | Rango | Efecto |
-|---|---|---|
-| `fogNear` | [`FOG_NEAR_MIN`–`FOG_NEAR_MAX`](../src/config.js:25) (0–300) | Distancia a la que **empieza** el fundido |
-| `fogFar` | [`FOG_FAR_MIN`–`FOG_FAR_MAX`](../src/config.js:27) (100–1000) | Distancia a la que hay **niebla total** |
+| Control   | Rango                                                         | Efecto                                    |
+| --------- | ------------------------------------------------------------- | ----------------------------------------- |
+| `fogNear` | [`FOG_NEAR_MIN`–`FOG_NEAR_MAX`](../src/config.js:25) (0–300)  | Distancia a la que **empieza** el fundido |
+| `fogFar`  | [`FOG_FAR_MIN`–`FOG_FAR_MAX`](../src/config.js:27) (100–1000) | Distancia a la que hay **niebla total**   |
 
 Los manejadores `input` clavan un **gap mínimo** `FOG_MIN_GAP` (10) entre ambos valores, de modo que `near` nunca cruza `far`: el shader queda **inmune a NaN** (corrige el render negro que aparecía en Brave al cruzar los sliders). Cada cambio se refleja en el siguiente frame, ya que [`applyFog()`](../src/fog.js:48) reenvía los uniformes en cada `draw()`.
 
@@ -174,52 +186,83 @@ Los manejadores `input` clavan un **gap mínimo** `FOG_MIN_GAP` (10) entre ambos
 
 Todo el sintonizado vive en [`config.js`](../src/config.js) — sin tocar lógica:
 
-| Constante | Valor (desktop / móvil) | Significado |
-|---|---|---|
-| [`NOISE_SEED`](../src/config.js:2) / [`RANDOM_SEED`](../src/config.js:3) | 42 / 42 | Semillas de texturas y del bosque |
-| [`fogColor`](../src/config.js:6) | `[205, 214, 228]` | Color de fondo y de la niebla |
-| [`PATH_RADIUS`](../src/config.js:15) | 200 | Radio del camino circular |
-| [`CAMERA_HEIGHT`](../src/config.js:16) | 30 | Altura de la cámara |
-| [`SECONDS_PER_LAP`](../src/config.js:17) | 48 | Duración de una vuelta |
-| [`WALK_BOUNCE_AMPLITUDE`](../src/config.js:18) | 2 | Amplitud del rebote de caminata |
-| [`WALK_STEPS_PER_LAP`](../src/config.js:19) | 96 | Rebotes por vuelta |
-| [`LOOK_AHEAD_ANGLE`](../src/config.js:20) | 0.02 rad | Antelación del punto de mira |
-| [`fogNear`](../src/config.js:23) / [`fogFar`](../src/config.js:24) | 80 / 500 | Rampa de niebla inicial (ajustables en vivo) |
-| [`FAR_PLANE`](../src/config.js:34) | 2000 | Plano lejano de proyección |
-| [`GRASS_SIZE`](../src/config.js:37) | 1400 | Extensión del suelo |
-| [`GROUND_DETAIL`](../src/config.js:38) | 32 / 16 | Subdivisiones del suelo (precisión de niebla) |
-| [`PATH_RING_SEGMENTS`](../src/config.js:43) | 128 / 96 | Resolución del anillo |
-| [`FOREST_COUNT`](../src/config.js:47) | 100 / 60 | N.º de árboles + rocas |
+| Constante                                                                | Valor (desktop / móvil) | Significado                                   |
+| ------------------------------------------------------------------------ | ----------------------- | --------------------------------------------- |
+| [`NOISE_SEED`](../src/config.js:2) / [`RANDOM_SEED`](../src/config.js:3) | 42 / 42                 | Semillas de texturas y del bosque             |
+| [`fogColor`](../src/config.js:6)                                         | `[205, 214, 228]`       | Color de fondo y de la niebla                 |
+| [`PATH_RADIUS`](../src/config.js:15)                                     | 200                     | Radio del camino circular                     |
+| [`CAMERA_HEIGHT`](../src/config.js:16)                                   | 30                      | Altura de la cámara                           |
+| [`SECONDS_PER_LAP`](../src/config.js:17)                                 | 48                      | Duración de una vuelta                        |
+| [`WALK_BOUNCE_AMPLITUDE`](../src/config.js:18)                           | 2                       | Amplitud del rebote de caminata               |
+| [`WALK_STEPS_PER_LAP`](../src/config.js:19)                              | 96                      | Rebotes por vuelta                            |
+| [`LOOK_AHEAD_ANGLE`](../src/config.js:20)                                | 0.02 rad                | Antelación del punto de mira                  |
+| [`fogNear`](../src/config.js:23) / [`fogFar`](../src/config.js:24)       | 80 / 500                | Rampa de niebla inicial (ajustables en vivo)  |
+| [`FAR_PLANE`](../src/config.js:34)                                       | 2000                    | Plano lejano de proyección                    |
+| [`GRASS_SIZE`](../src/config.js:37)                                      | 1400                    | Extensión del suelo                           |
+| [`GROUND_DETAIL`](../src/config.js:38)                                   | 32 / 16                 | Subdivisiones del suelo (precisión de niebla) |
+| [`PATH_RING_SEGMENTS`](../src/config.js:43)                              | 128 / 96                | Resolución del anillo                         |
+| [`FOREST_COUNT`](../src/config.js:47)                                    | 100 / 60                | N.º de árboles + rocas                        |
 
 ## Rendimiento y soporte móvil
 
 [`config.js`](../src/config.js:9) detecta móviles por `userAgent` (`IS_MOBILE`) y degrada lo justo para mantener fluidez:
 
-| Ajuste | Desktop | Móvil |
-|---|---|---|
-| `MAX_PIXEL_DENSITY` | 2 | 1.5 |
-| `FRAME_RATE_TARGET` (fps) | 60 | 30 |
-| `GROUND_DETAIL` (suelo) | 32 | 16 |
-| `FOREST_COUNT` (elementos) | 100 | 60 |
-| `PATH_RING_SEGMENTS` (anillo) | 128 | 96 |
-| `TREE_DETAIL` / `ROCK_DETAIL` | 8 | 6 |
+| Ajuste                        | Desktop | Móvil |
+| ----------------------------- | ------- | ----- |
+| `MAX_PIXEL_DENSITY`           | 2       | 1.5   |
+| `FRAME_RATE_TARGET` (fps)     | 60      | 30    |
+| `GROUND_DETAIL` (suelo)       | 32      | 16    |
+| `FOREST_COUNT` (elementos)    | 100     | 60    |
+| `PATH_RING_SEGMENTS` (anillo) | 128     | 96    |
+| `TREE_DETAIL` / `ROCK_DETAIL` | 8       | 6     |
 
 Además: `MAX_DELTA_MS` (100 ms) limita el avance del reloj en frames largos, y [`windowResized()`](../src/main.js:29) usa un debounce de 150 ms para redimensionar el canvas y reaplicar el shader.
+
+## Herramientas de desarrollo
+
+La app **no tiene build**, pero el repo incluye calidad estática y CI. Las dependencias son solo de desarrollo (eslint, prettier, globals) y se instalan con `npm install`.
+
+| Script                 | Qué hace                                            |
+| ---------------------- | --------------------------------------------------- |
+| `npm run lint`         | ESLint sobre todo el repo                           |
+| `npm run format`       | Prettier reescribe el código con el estilo del repo |
+| `npm run format:check` | Verifica el formato sin escribir (lo usa el CI)     |
+| `npm run serve`        | Sirve [`src/`](../src/) para ver la demo            |
+
+### ESLint (flat config, v9)
+
+[`eslint.config.js`](../eslint.config.js) analiza `src/**/*.js` con `ecmaVersion: 2022` y `sourceType: "script"` (la app usa scripts clásicos). Reglas: `no-undef: error` y `no-unused-vars: warn`.
+
+**Por qué hay una lista larga de globals:** los 6 scripts comparten el scope global del navegador (`config.js` define `GRASS_SIZE`, y [`entities.js`](../src/entities.js) la consume). ESLint analiza cada archivo aislado, así que sin declarar esos identificadores como globals marcaría ~110 falsos positivos. El archivo declara tres grupos: globals del navegador (`globals.browser`), globals de p5.js 1.10.0 (funciones, constantes y dimensiones) y las constantes/funciones del propio proyecto. Cuando la migración a ES modules (etapa 7) haga explícitas las dependencias con `import`/`export`, esta lista podrá reducirse.
+
+`src/libraries/p5.min.js` está **excluido** del lint (bundle vendorizado minificado).
+
+### Prettier
+
+[`​.prettierrc`](../.prettierrc): `printWidth: 100`, `singleQuote: true`, `semi: true`. [`​.prettierignore`](../.prettierignore) excluye `src/libraries/` (p5 vendorizado), `coverage/`, `playwright-report/`, `test-results/` y `node_modules/`.
+
+> El estilo del repo se normalizó con un formateo masivo único. Verificado que no altera la lógica: la ejecución de `setup()` + 3 `draw()` produce **salida idéntica** (llamadas, uniforms y asserts) antes y después del formateo.
+
+### CI (`.github/workflows/ci.yml`)
+
+Job `lint` en matriz **ubuntu-latest + windows-latest** con Node 20 y caché npm (`actions/setup-node@v4` + `cache: npm`), que ejecuta `npm ci`, `npm run lint` y `npm run format:check`. `fail-fast: false` para que un fallo en Windows no oculte el de Linux.
+
+Quedan comentados los esqueletos de los jobs `unit` (Vitest + cobertura) y `e2e` (Playwright, matriz chromium/firefox) para las etapas siguientes.
 
 ## Despliegue
 
 Despliegue **automático a GitHub Pages** con el workflow [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml):
 
-- Se dispara en cada `push` a `main` (o manualmente con `workflow_dispatch`).
+- Se dispara con `workflow_run` cuando el workflow **CI** termina con **éxito** en `main` (el deploy queda gateado por lint). También se puede lanzar a mano con `workflow_dispatch`.
+- Una condición `if` en el job impide el despliegue si el CI disparador falló (`workflow_run` se ejecuta también en los fallos).
 - Sube la carpeta [`src/`](../src/) como artefacto de la página (es la raíz del sitio) y la despliega con `actions/deploy-pages@v4`.
 
 URL pública: <https://kouzouakizuki.github.io/FogShaderEffect-Processing/>
 
 ```sh
-git push origin main   # → se redespliega solo
+git push origin main   # → CI corre; si pasa, se despliega solo
 ```
 
 ## Licencia
 
 [AGPL-3.0](../LICENSE).
-
