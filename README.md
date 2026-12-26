@@ -1,8 +1,19 @@
 # Fog Shader — Caminata en el anillo brumoso
 
+[![CI](https://github.com/KouzouAkizuki/FogShaderEffect-Processing/actions/workflows/ci.yml/badge.svg)](https://github.com/KouzouAkizuki/FogShaderEffect-Processing/actions/workflows/ci.yml)
+[![Pages](https://github.com/KouzouAkizuki/FogShaderEffect-Processing/actions/workflows/deploy.yml/badge.svg)](https://github.com/KouzouAkizuki/FogShaderEffect-Processing/actions/workflows/deploy.yml)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![p5.js 1.10.0](https://img.shields.io/badge/p5.js-1.10.0-ed225c.svg)](src/libraries/p5.min.js)
+
 Escena 3D que corre **directamente en el navegador**: una cámara camina en bucle por un camino circular mientras los árboles y rocas **aparecen saliendo de la niebla** y **desaparecen en ella**. Con controles en vivo para ajustar `fogNear` / `fogFar` y explorar el efecto.
 
 **Verlo en vivo:** <https://kouzouakizuki.github.io/FogShaderEffect-Processing/>
+
+<!-- TODO (Etapa 6): sustituir por docs/demo.gif cuando el usuario grabe la demo.
+<p align="center">
+  <img src="docs/demo.gif" alt="Caminata en el anillo brumoso: los árboles aparecen y desaparecen en la niebla" width="800">
+</p>
+-->
 
 ## Características
 
@@ -66,3 +77,13 @@ Y abrir `http://localhost:8000`. Requiere soporte WebGL.
 ## Despliegue
 
 Cada `push` a `main` se despliega automáticamente a GitHub Pages (el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) sube la carpeta [`src/`](src/), que es la raíz del sitio).
+
+URL pública: <https://kouzouakizuki.github.io/FogShaderEffect-Processing/>
+
+## Dependencias de terceros
+
+- [p5.js 1.10.0](https://p5js.org/) — vendorizado en [`src/libraries/`](src/libraries/), licencia **LGPL-2.1**. No editar ni formatear: es un bundle minificado de la distribución oficial.
+
+## Licencia
+
+[AGPL-3.0](LICENSE) — el proyecto completo hereda esta licencia, incluida la parte vendorizada de p5.js (cuyos términos originales LGPL-2.1 se documentan arriba).

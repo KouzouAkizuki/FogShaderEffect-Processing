@@ -12,6 +12,7 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
 
 ## Tabla de contenidos
 
+- [Documentos del repositorio](#documentos-del-repositorio)
 - [Correr localmente](#correr-localmente)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Cómo funciona](#cómo-funciona)
@@ -26,6 +27,17 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
 - [Licencia](#licencia)
 
 ---
+
+## Documentos del repositorio
+
+| Documento | Propósito |
+|---|---|
+| [`README.md`](../README.md) | Portada pública: características, estructura, cómo correrlo, badges y despliegue |
+| [`docs/documentacion.md`](documentacion.md) | **Fuente de verdad interna** (este archivo): cómo funciona la escena por dentro |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Cómo contribuir: licencia, correr localmente, orden de `<script>`, sintonizado en `config.js`, bump de `?v=N`, commits |
+| [`.github/ISSUE_TEMPLATE/bug_report.yml`](../.github/ISSUE_TEMPLATE/bug_report.yml) | Plantilla de reporte de bug (entorno, pasos, consola) |
+| [`.github/pull_request_template.md`](../.github/pull_request_template.md) | Plantilla de pull request (qué cambia, cómo se probó, checklist de docs) |
+| [`LICENSE`](../LICENSE) | Licencia AGPL-3.0 del proyecto |
 
 ## Correr localmente
 
@@ -48,7 +60,13 @@ Y abrir `http://localhost:8000` en el navegador. Requiere soporte WebGL.
 ## Estructura del proyecto
 
 ```
-├── .github/workflows/deploy.yml
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   └── bug_report.yml
+│   ├── pull_request_template.md
+│   └── workflows/
+│       └── deploy.yml
+├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
 ├── docs/
