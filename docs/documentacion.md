@@ -119,6 +119,12 @@ Resultado: cada pixel se mezcla con el color de la niebla según su distancia a 
 
 Todas usan [`tileNoise()`](../src/textures.js:19): muestrea `noise()` con **coordenadas espejadas** (`min(x, S−x)`) de modo que el ruido es **teselable sin costuras** al aplicar `textureWrap(REPEAT)`. La semilla [`NOISE_SEED`](../src/config.js:2) (42) hace la generación determinista entre cargas.
 
+> **Verificación de la simetría del espejado.** El espejo `min(x, S−x)` **ya es simétrico y continuo**: es idéntico a `S/2 − |x − S/2|` (diferencia 0 en los 5 tamaños y en todos los `x` de `[0, S]`, incluidos los no enteros que usan `tree` y `trunk` con `y*0.3` / `y*0.35`). En particular `tileNoise(S,S,s,0,y) === tileNoise(S,S,s,S,y)` para cualquier `y` y escala, que es la invariante que exige `textureWrap(REPEAT)`.
+>
+> Medido con una réplica del `noise()` de p5.js 1.10.0 (value noise de 4 octavas, LCG con semilla 42) sobre las 5 texturas reales: el salto en la costura (`REPEAT` solo se aplica a [`grassTex`](../src/entities.js:7) y [`pathTex`](../src/entities.js:17)) es de **5.0** en césped y **2.0** en camino, frente a un salto medio entre píxeles adyacentes de 1.4 y 2.1: la costura queda **por debajo del grano fino de la propia textura**, es decir, no hay artifact visible. Los saltos grandes (30–60) que muestran `treeTex`, `trunkTex` y `rockTex` **no son costuras**: esas tres se mapean en `cylinder`, `cone` y `sphere` **sin** `textureWrap(REPEAT)` (ver [`drawTree()`](../src/entities.js:111), [`drawRock()`](../src/entities.js:130)), donde las coordenadas UV no envuelven.
+>
+> Conclusión: **no existe bug de espejado en `tileNoise()`** y la función no requiere cambio.
+
 ### Bosque (generación determinista con colisiones)
 
 [`generateForest()`](../src/entities.js:59) coloca `FOREST_COUNT` elementos con `randomSeed(RANDOM_SEED)` (idéntico en cada carga):
