@@ -2,7 +2,7 @@
 
 Escena 3D que corre **directamente en el navegador**: una cámara camina en bucle por un camino circular mientras los árboles y rocas **aparecen saliendo de la niebla** y **desaparecen en ella**. Con controles en vivo para ajustar `fogNear` / `fogFar` y explorar el efecto.
 
-**Verlo en vivo:** <https://shryhakakizuki.github.io/FogShaderEffect-Processing/>
+**Verlo en vivo:** <https://kouzouakizuki.github.io/FogShaderEffect-Processing/>
 
 ## Características
 
@@ -66,9 +66,3 @@ Y abrir `http://localhost:8000`. Requiere soporte WebGL.
 ## Despliegue
 
 Cada `push` a `main` se despliega automáticamente a GitHub Pages (el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) sube la carpeta [`src/`](src/), que es la raíz del sitio).
-
-## Créditos
-
-| Integrante | GitHub |
-|---|---|
-| Oscar Leonardo Riveros Perez | [ShryhakAkizuki](https://github.com/ShryhakAkizuki) |
