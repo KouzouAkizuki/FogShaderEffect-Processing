@@ -26,6 +26,7 @@
     canvas {
       display: block;
       touch-action: none;
+      /* Invierte el canvas: workaround para el eje Y de p5 WEBGL en algunos navegadores. */
       transform: scaleY(-1);
     }
 

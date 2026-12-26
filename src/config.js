@@ -29,7 +29,6 @@ const FOG_FAR_MAX  = 1000;
 const FOG_MIN_GAP  = 10;
 
 // --- Planos de proyección ---
-const LESSON_MODE_NEAR_PLANE  = 12;
 const DISTANCE_MODE_NEAR_PLANE = 0.1;
 const FAR_PLANE               = 2000;
 

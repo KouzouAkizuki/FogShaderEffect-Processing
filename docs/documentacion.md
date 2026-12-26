@@ -67,9 +67,11 @@ Y abrir `http://localhost:8000` en el navegador. Requiere soporte WebGL.
 
 Los `<script>` de [`index.html`](../src/index.html:10) se cargan **en orden de dependencias** y con query `?v=N` para forzar recarga de caché en cada versión:
 
+> **Vendorizado:** [`libraries/p5.min.js`](../src/libraries/p5.min.js) (p5.js 1.10.0, licencia LGPL-2.1) se incluye tal cual desde la distribución oficial. **No editar** ni formatear: al ser un bundle minificado de ~1,2 MB, cualquier cambio local se pierde al actualizar la librería y ensucia los diffs. Las herramientas del repo (lintado, formateo, cobertura) lo excluyen.
+
 | Orden | Archivo | Rol |
 |---|---|---|
-| 1 | [`libraries/p5.min.js`](../src/libraries/p5.min.js) | Librería gráfica |
+| 1 | [`libraries/p5.min.js`](../src/libraries/p5.min.js) | Librería gráfica (**vendorizado**, no editar) |
 | 2 | [`config.js`](../src/config.js) | Constantes y estado global |
 | 3 | [`fog.js`](../src/fog.js) | Shader de niebla |
 | 4 | [`textures.js`](../src/textures.js) | Texturas procedurales |

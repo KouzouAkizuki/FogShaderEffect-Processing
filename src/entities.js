@@ -76,8 +76,6 @@ function generateForest() {
 }
 
 function verifyNoCollisions() {
-    // console.assert(elements.length === FOREST_COUNT,
-    //     `[bosque] esperados ${FOREST_COUNT} elementos, generados ${elements.length}`);
     for (let i = 0; i < elements.length; i++) {
         for (let j = i + 1; j < elements.length; j++) {
             const a = elements[i], b = elements[j];
