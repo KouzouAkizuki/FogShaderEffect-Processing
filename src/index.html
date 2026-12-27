@@ -10,14 +10,10 @@
     />
     <meta name="theme-color" content="#cdd6e4" />
 
-    <script language="javascript" type="text/javascript" src="libraries/p5.min.js?v=2"></script>
-    <!-- scripts se cargan en orden de dependencias -->
-    <script language="javascript" type="text/javascript" src="config.js?v=10"></script>
-    <script language="javascript" type="text/javascript" src="fog.js?v=4"></script>
-    <script language="javascript" type="text/javascript" src="textures.js?v=5"></script>
-    <script language="javascript" type="text/javascript" src="entities.js?v=6"></script>
-    <script language="javascript" type="text/javascript" src="ui.js?v=4"></script>
-    <script language="javascript" type="text/javascript" src="main.js?v=11"></script>
+    <!-- p5.js es un script clásico vendorizado; la app es un módulo ESM
+         (main.js hace de entrada y el resto se carga con import/export). -->
+    <script language="javascript" type="text/javascript" src="libraries/p5.min.js"></script>
+    <script type="module" src="main.js"></script>
 
     <style>
       html,

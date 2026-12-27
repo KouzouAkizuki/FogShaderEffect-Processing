@@ -1,6 +1,41 @@
-let elements = [];
+import {
+  GRASS_SIZE,
+  GROUND_DETAIL,
+  PATH_SUNK,
+  PATH_RADIUS,
+  PATH_TUBE_RADIUS,
+  PATH_RING_SEGMENTS,
+  PATH_TUBE_SEGMENTS,
+  TREE_TRUNK_RADIUS_RATIO,
+  ROCK_RADIUS_FACTOR,
+  COLLISION_MARGIN,
+  RANDOM_SEED,
+  FOREST_COUNT,
+  FOREST_BAND_INNER,
+  FOREST_BAND_OUTER,
+  TREE_RATIO,
+  TREE_H_MIN,
+  TREE_H_MAX,
+  TREE_W_MIN,
+  TREE_W_MAX,
+  TREE_TRUNK_HEIGHT_RATIO,
+  TREE_CROWN_HEIGHT_RATIO,
+  TREE_CROWN_OVERLAP_RATIO,
+  TREE_DETAIL,
+  ROCK_SCALE_Y,
+  ROCK_EMBED_RATIO,
+  ROCK_DETAIL,
+  MAX_PLACEMENT_ATTEMPTS,
+} from './config.js';
+import { grassTex, pathTex, treeTex, trunkTex, rockTex } from './textures.js';
 
-function drawGround() {
+export let elements = [];
+
+export function setElements(list) {
+  elements = list;
+}
+
+export function drawGround() {
   push();
   rotateX(-HALF_PI);
   texture(grassTex);
@@ -9,7 +44,7 @@ function drawGround() {
   pop();
 }
 
-function drawPath() {
+export function drawPath() {
   push();
   translate(0, -PATH_SUNK, 0);
   rotateX(HALF_PI);
@@ -23,7 +58,7 @@ function rockRadius(e) {
   return e.w * ROCK_RADIUS_FACTOR;
 }
 
-function collisionRadius(e) {
+export function collisionRadius(e) {
   const base = e.type === 'tree' ? e.w * TREE_TRUNK_RADIUS_RATIO : rockRadius(e);
   return base + COLLISION_MARGIN;
 }
@@ -42,7 +77,7 @@ function makeCandidate() {
   };
 }
 
-function fits(e) {
+export function fits(e) {
   const minD2 = collisionRadius(e);
   for (const o of elements) {
     const dx = e.x - o.x;
@@ -53,7 +88,7 @@ function fits(e) {
   return true;
 }
 
-function generateForest() {
+export function generateForest() {
   randomSeed(RANDOM_SEED);
   elements = [];
   for (let i = 0; i < FOREST_COUNT; i++) {
@@ -72,7 +107,7 @@ function generateForest() {
   verifyNoCollisions();
 }
 
-function verifyNoCollisions() {
+export function verifyNoCollisions() {
   for (let i = 0; i < elements.length; i++) {
     for (let j = i + 1; j < elements.length; j++) {
       const a = elements[i],
@@ -89,7 +124,7 @@ function verifyNoCollisions() {
   }
 }
 
-function drawForest() {
+export function drawForest() {
   for (const e of elements) {
     drawElement(e);
   }

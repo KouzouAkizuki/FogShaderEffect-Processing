@@ -244,7 +244,7 @@ module.exports = [
     files: ['src/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
-      sourceType: 'script',
+      sourceType: 'module',
       globals: allGlobals,
     },
     rules: {
@@ -253,11 +253,11 @@ module.exports = [
     },
   },
   {
-    // Pruebas.
+    // Pruebas (ahora son módulos ESM: importan los src reales).
     files: ['tests/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
-      sourceType: 'commonjs',
+      sourceType: 'module',
       globals: { ...allGlobals, ...globals.node, ...testGlobals },
     },
     rules: {

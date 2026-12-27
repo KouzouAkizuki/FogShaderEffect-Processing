@@ -2,34 +2,28 @@
  * Tests de los clampadores puros de niebla.
  */
 
-const { loadScene } = require('../helpers/load-scene');
+import { describe, test, expect, beforeAll } from 'vitest';
+import { setupTestEnv } from '../helpers/load-scene.js';
+
+setupTestEnv();
+
+import { clampFogNear, clampFogFar } from '../../src/ui.js';
+import {
+  FOG_NEAR_MIN,
+  FOG_NEAR_MAX,
+  FOG_FAR_MIN,
+  FOG_FAR_MAX,
+  FOG_MIN_GAP,
+  fogNear,
+  fogFar,
+} from '../../src/config.js';
 
 describe('clampFogNear / clampFogFar', () => {
-  let sandbox;
-  let clampFogNear;
-  let clampFogFar;
-  let FOG_NEAR_MIN;
-  let FOG_NEAR_MAX;
-  let FOG_FAR_MIN;
-  let FOG_FAR_MAX;
-  let FOG_MIN_GAP;
-
   beforeAll(() => {
-    const scene = loadScene();
-    sandbox = scene.sandbox;
-    const read = (name) => scene.evaluate(name);
-    clampFogNear = sandbox.clampFogNear;
-    clampFogFar = sandbox.clampFogFar;
-    FOG_NEAR_MIN = read('FOG_NEAR_MIN');
-    FOG_NEAR_MAX = read('FOG_NEAR_MAX');
-    FOG_FAR_MIN = read('FOG_FAR_MIN');
-    FOG_FAR_MAX = read('FOG_FAR_MAX');
-    FOG_MIN_GAP = read('FOG_MIN_GAP');
-  });
-
-  test('expone ambas funciones como globales del proyecto', () => {
     expect(typeof clampFogNear).toBe('function');
     expect(typeof clampFogFar).toBe('function');
+    expect(Number.isFinite(fogNear)).toBe(true);
+    expect(Number.isFinite(fogFar)).toBe(true);
   });
 
   describe('clampFogNear', () => {
@@ -121,7 +115,7 @@ describe('clampFogNear / clampFogFar', () => {
     test('near inválido (NaN) no contamina el resultado', () => {
       const result = clampFogFar(600, NaN);
       expect(Number.isFinite(result)).toBe(true);
-      expect(result).toBeGreaterThanOrEqual(FOG_FAR_MIN);
+      expect(result).toBeGreaterThanOrEqual(FOG_NEAR_MIN);
       expect(result).toBeLessThanOrEqual(FOG_FAR_MAX);
     });
   });

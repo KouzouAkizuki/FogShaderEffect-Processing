@@ -1,7 +1,29 @@
+import {
+  MAX_PIXEL_DENSITY,
+  FRAME_RATE_TARGET,
+  MAX_DELTA_MS,
+  SECONDS_PER_LAP,
+  CAMERA_HEIGHT,
+  WALK_BOUNCE_AMPLITUDE,
+  WALK_STEPS_PER_LAP,
+  LOOK_AHEAD_ANGLE,
+  PATH_RADIUS,
+  DISTANCE_MODE_NEAR_PLANE,
+  FAR_PLANE,
+  fogColor,
+  fogNear,
+  fogFar,
+} from './config.js';
+import { makeTextures } from './textures.js';
+import { generateForest, drawGround, drawPath, drawForest, elements } from './entities.js';
+import { initFog, applyFog } from './fog.js';
+import { initFogUI } from './ui.js';
+
 let t = 0;
 let resizeTimer = null;
 
-function setup() {
+
+export function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL);
   pixelDensity(min(pixelDensity(), MAX_PIXEL_DENSITY));
   frameRate(FRAME_RATE_TARGET);
@@ -17,7 +39,7 @@ function setup() {
 /**
  * Expone el estado interno de la escena para pruebas.
  */
-function installDebugHook() {
+export function installDebugHook() {
   window.__fogScene = {
     get elements() {
       return elements;
@@ -31,7 +53,7 @@ function installDebugHook() {
   };
 }
 
-function draw() {
+export function draw() {
   background(fogColor[0], fogColor[1], fogColor[2]);
 
   t += min(deltaTime, MAX_DELTA_MS) / 1000;
@@ -44,7 +66,7 @@ function draw() {
   drawForest();
 }
 
-function windowResized() {
+export function windowResized() {
   if (resizeTimer !== null) clearTimeout(resizeTimer);
   resizeTimer = setTimeout(function () {
     resizeTimer = null;
@@ -73,3 +95,7 @@ function setupCamera(theta) {
 
   camera(x, y, z, lx, ly, lz, 0, 1, 0);
 }
+
+window.setup = setup;
+window.draw = draw;
+window.windowResized = windowResized;

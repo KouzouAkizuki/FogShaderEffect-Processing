@@ -2,36 +2,33 @@
  * Tests de la generación del bosque.
  */
 
-const { loadScene } = require('../helpers/load-scene');
+import { describe, test, expect, beforeAll } from 'vitest';
+import { setupTestEnv } from '../helpers/load-scene.js';
+
+setupTestEnv();
+
+import {
+  collisionRadius,
+  fits,
+  generateForest,
+  setElements,
+  elements as liveElements,
+} from '../../src/entities.js';
+import {
+  FOREST_COUNT,
+  COLLISION_MARGIN,
+  TREE_TRUNK_RADIUS_RATIO,
+  ROCK_RADIUS_FACTOR,
+  FOREST_BAND_INNER,
+  FOREST_BAND_OUTER,
+} from '../../src/config.js';
 
 describe('generación del bosque', () => {
-  let sandbox;
-  let collisionRadius;
-  let fits;
-  let generateForest;
-  let FOREST_COUNT;
-  let COLLISION_MARGIN;
-  let TREE_TRUNK_RADIUS_RATIO;
-  let ROCK_RADIUS_FACTOR;
-
-  let evaluate;
-
   beforeAll(() => {
-    const scene = loadScene();
-    sandbox = scene.sandbox;
-    evaluate = scene.evaluate;
-    collisionRadius = sandbox.collisionRadius;
-    fits = sandbox.fits;
-    generateForest = sandbox.generateForest;
-    FOREST_COUNT = evaluate('FOREST_COUNT');
-    COLLISION_MARGIN = evaluate('COLLISION_MARGIN');
-    TREE_TRUNK_RADIUS_RATIO = evaluate('TREE_TRUNK_RADIUS_RATIO');
-    ROCK_RADIUS_FACTOR = evaluate('ROCK_RADIUS_FACTOR');
+    expect(typeof collisionRadius).toBe('function');
+    expect(typeof fits).toBe('function');
+    expect(typeof generateForest).toBe('function');
   });
-
-  function readElements() {
-    return evaluate('elements');
-  }
 
   describe('collisionRadius', () => {
     test('un árbol usa el radio del tronco + margen', () => {
@@ -55,12 +52,12 @@ describe('generación del bosque', () => {
 
   describe('fits()', () => {
     function withElements(list, fn) {
-      const previous = evaluate('elements');
-      evaluate(`elements = ${JSON.stringify(list)}`);
+      const previous = liveElements.slice();
+      setElements(list);
       try {
         return fn();
       } finally {
-        evaluate(`elements = ${JSON.stringify(previous)}`);
+        setElements(previous);
       }
     }
 
@@ -100,20 +97,20 @@ describe('generación del bosque', () => {
   describe('generateForest()', () => {
     test('coloca FOREST_COUNT elementos con semilla fija', () => {
       generateForest();
-      expect(readElements().length).toBe(FOREST_COUNT);
+      expect(liveElements.length).toBe(FOREST_COUNT);
     });
 
     test('es determinista: dos ejecuciones producen el mismo bosque', () => {
       generateForest();
-      const first = JSON.stringify(readElements());
+      const first = JSON.stringify(liveElements);
       generateForest();
-      const second = JSON.stringify(readElements());
+      const second = JSON.stringify(liveElements);
       expect(second).toBe(first);
     });
 
     test('todos los elementos tienen tipo válido y dimensiones positivas', () => {
       generateForest();
-      for (const e of readElements()) {
+      for (const e of liveElements) {
         expect(['tree', 'rock']).toContain(e.type);
         expect(Number.isFinite(e.x)).toBe(true);
         expect(Number.isFinite(e.z)).toBe(true);
@@ -125,7 +122,7 @@ describe('generación del bosque', () => {
 
     test('no hay dos elementos solapados (verificación par a par)', () => {
       generateForest();
-      const list = readElements();
+      const list = liveElements;
       for (let i = 0; i < list.length; i++) {
         for (let j = i + 1; j < list.length; j++) {
           const dx = list[i].x - list[j].x;
@@ -138,8 +135,8 @@ describe('generación del bosque', () => {
 
     test('los elementos caen dentro de las bandas anulares previstas', () => {
       generateForest();
-      const bands = [evaluate('FOREST_BAND_INNER'), evaluate('FOREST_BAND_OUTER')];
-      for (const e of readElements()) {
+      const bands = [FOREST_BAND_INNER, FOREST_BAND_OUTER];
+      for (const e of liveElements) {
         const r = Math.sqrt(e.x * e.x + e.z * e.z);
         const inBand = bands.some(([lo, hi]) => r >= lo - 1 && r <= hi + 1);
         expect(inBand).toBe(true);

@@ -56,76 +56,64 @@ function p5Noise(x, y) {
   return valueNoise(x + noiseState * 0.001, y - noiseState * 0.001);
 }
 
-function createP5Context() {
-  const noop = () => {};
+const noop = () => {};
 
-  return {
-    // Constantes
-    TWO_PI,
-    PI,
-    HALF_PI,
-    QUARTER_PI,
-    REPEAT: 1,
-    WEBGL: 2,
+/**
+ * Contexto global que simula a p5.js en el scope de las pruebas.
+ */
+export function installP5Globals() {
+  globalThis.TWO_PI = TWO_PI;
+  globalThis.PI = PI;
+  globalThis.HALF_PI = HALF_PI;
+  globalThis.QUARTER_PI = QUARTER_PI;
+  globalThis.REPEAT = 1;
+  globalThis.WEBGL = 2;
 
-    // Matemáticas
-    min: (...args) => Math.min(...args),
-    max: (...args) => Math.max(...args),
-    abs: Math.abs,
-    round: Math.round,
-    floor: Math.floor,
-    ceil: Math.ceil,
-    sqrt: Math.sqrt,
-    pow: Math.pow,
-    sin: Math.sin,
-    cos: Math.cos,
-    random: p5Random,
-    randomSeed: p5RandomSeed,
-    noise: p5Noise,
-    noiseSeed: p5NoiseSeed,
+  globalThis.min = (...args) => Math.min(...args);
+  globalThis.max = (...args) => Math.max(...args);
+  globalThis.abs = Math.abs;
+  globalThis.round = Math.round;
+  globalThis.floor = Math.floor;
+  globalThis.ceil = Math.ceil;
+  globalThis.sqrt = Math.sqrt;
+  globalThis.pow = Math.pow;
+  globalThis.sin = Math.sin;
+  globalThis.cos = Math.cos;
+  globalThis.random = p5Random;
+  globalThis.randomSeed = p5RandomSeed;
+  globalThis.noise = p5Noise;
+  globalThis.noiseSeed = p5NoiseSeed;
 
-    // Dibujo / primitivas: no-op
-    createCanvas: noop,
-    createGraphics: noop,
-    resizeCanvas: noop,
-    background: noop,
-    pixelDensity: noop,
-    frameRate: noop,
-    noStroke: noop,
-    push: noop,
-    pop: noop,
-    translate: noop,
-    rotate: noop,
-    rotateX: noop,
-    rotateY: noop,
-    rotateZ: noop,
-    scale: noop,
-    camera: noop,
-    perspective: noop,
-    plane: noop,
-    box: noop,
-    sphere: noop,
-    cylinder: noop,
-    cone: noop,
-    torus: noop,
-    texture: noop,
-    textureWrap: noop,
-    shader: noop,
-    createShader: () => ({ setUniform: noop }),
-    loadPixels: noop,
-    updatePixels: noop,
-
-    // Utilidades del entorno
-    console,
-    Math,
-    Number,
-    Date,
-  };
+  // Dibujo / primitivas: no-op
+  globalThis.createCanvas = noop;
+  globalThis.createGraphics = noop;
+  globalThis.resizeCanvas = noop;
+  globalThis.background = noop;
+  globalThis.pixelDensity = noop;
+  globalThis.frameRate = noop;
+  globalThis.noStroke = noop;
+  globalThis.push = noop;
+  globalThis.pop = noop;
+  globalThis.translate = noop;
+  globalThis.rotate = noop;
+  globalThis.rotateX = noop;
+  globalThis.rotateY = noop;
+  globalThis.rotateZ = noop;
+  globalThis.scale = noop;
+  globalThis.camera = noop;
+  globalThis.perspective = noop;
+  globalThis.plane = noop;
+  globalThis.box = noop;
+  globalThis.sphere = noop;
+  globalThis.cylinder = noop;
+  globalThis.cone = noop;
+  globalThis.torus = noop;
+  globalThis.texture = noop;
+  globalThis.textureWrap = noop;
+  globalThis.shader = noop;
+  globalThis.createShader = () => ({ setUniform: noop });
+  globalThis.loadPixels = noop;
+  globalThis.updatePixels = noop;
 }
 
-module.exports = {
-  createP5Context,
-  TWO_PI,
-  PI,
-  HALF_PI,
-};
+export { TWO_PI, PI, HALF_PI, QUARTER_PI };

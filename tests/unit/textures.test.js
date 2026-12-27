@@ -2,17 +2,17 @@
  * Tests de teselabilidad de tileNoise.
  */
 
-const { loadScene } = require('../helpers/load-scene');
+import { describe, test, expect, beforeAll } from 'vitest';
+import { setupTestEnv } from '../helpers/load-scene.js';
+
+setupTestEnv();
+
+import { tileNoise } from '../../src/textures.js';
+import { NOISE_SEED } from '../../src/config.js';
 
 describe('tileNoise', () => {
-  let sandbox;
-  let tileNoise;
-  let noiseSeed;
-
   beforeAll(() => {
-    sandbox = loadScene().sandbox;
-    tileNoise = sandbox.tileNoise;
-    noiseSeed = sandbox.noiseSeed;
+    expect(typeof tileNoise).toBe('function');
   });
 
   const SIZES = [
@@ -24,12 +24,12 @@ describe('tileNoise', () => {
 
   const SCALES = [1 / 28, 1 / 5, 1 / 16, 1 / 4, 1 / 7, 1 / 3, 1 / 20, 1 / 6, 1 / 10];
 
-  test('expone tileNoise como global del proyecto', () => {
+  test('expone tileNoise como export del módulo', () => {
     expect(typeof tileNoise).toBe('function');
   });
 
   test.each(SIZES)('borde vertical simétrico en $name', ({ w, h }) => {
-    noiseSeed(sandbox.NOISE_SEED);
+    noiseSeed(NOISE_SEED);
     for (const s of SCALES) {
       for (const y of [0, 1, h / 4, h / 2, (3 * h) / 4, h - 1, h]) {
         expect(tileNoise(w, h, s, 0, y)).toBe(tileNoise(w, h, s, w, y));
@@ -38,7 +38,7 @@ describe('tileNoise', () => {
   });
 
   test.each(SIZES)('borde horizontal simétrico en $name', ({ w, h }) => {
-    noiseSeed(sandbox.NOISE_SEED);
+    noiseSeed(NOISE_SEED);
     for (const s of SCALES) {
       for (const x of [0, 1, w / 4, w / 2, (3 * w) / 4, w - 1, w]) {
         expect(tileNoise(w, h, s, x, 0)).toBe(tileNoise(w, h, s, x, h));
@@ -47,7 +47,7 @@ describe('tileNoise', () => {
   });
 
   test('simétrico respecto al centro en ambas dimensiones', () => {
-    noiseSeed(sandbox.NOISE_SEED);
+    noiseSeed(NOISE_SEED);
     const S = 256;
     const s = 1 / 16;
     for (const x of [0, 10, 64, 100, 127]) {
@@ -56,7 +56,7 @@ describe('tileNoise', () => {
   });
 
   test('salto entre píxeles adyacentes del borde no supera al del interior', () => {
-    noiseSeed(sandbox.NOISE_SEED);
+    noiseSeed(NOISE_SEED);
     const S = 512;
     const s = 1 / 28;
 
@@ -81,7 +81,7 @@ describe('tileNoise', () => {
   });
 
   test('rango de salida acotado a [0, 1]', () => {
-    noiseSeed(sandbox.NOISE_SEED);
+    noiseSeed(NOISE_SEED);
     for (const { w, h } of SIZES) {
       for (const s of SCALES) {
         for (const [x, y] of [
@@ -98,7 +98,7 @@ describe('tileNoise', () => {
   });
 
   test('devuelve NaN si se pasa una escala no numérica (comportamiento esperado)', () => {
-    noiseSeed(sandbox.NOISE_SEED);
+    noiseSeed(NOISE_SEED);
     expect(Number.isNaN(tileNoise(64, 64, 'x', 10, 10))).toBe(true);
   });
 });

@@ -1,7 +1,19 @@
+import {
+  FOG_NEAR_MIN,
+  FOG_NEAR_MAX,
+  FOG_FAR_MIN,
+  FOG_FAR_MAX,
+  FOG_MIN_GAP,
+  fogNear,
+  fogFar,
+  setFogNear,
+  setFogFar,
+} from './config.js';
+
 let nearSlider, farSlider;
 let nearLabel, farLabel;
 
-function initFogUI() {
+export function initFogUI() {
   const panel = document.createElement('div');
   panel.id = 'fog-panel';
   panel.innerHTML =
@@ -38,13 +50,13 @@ function initFogUI() {
   farLabel = document.getElementById('fog-far-val');
 
   nearSlider.addEventListener('input', function () {
-    fogNear = clampFogNear(nearSlider.value, fogFar);
+    setFogNear(clampFogNear(nearSlider.value, fogFar));
     nearSlider.value = fogNear;
     nearLabel.textContent = Math.round(fogNear);
   });
 
   farSlider.addEventListener('input', function () {
-    fogFar = clampFogFar(farSlider.value, fogNear);
+    setFogFar(clampFogFar(farSlider.value, fogNear));
     farSlider.value = fogFar;
     farLabel.textContent = Math.round(fogFar);
   });
@@ -53,7 +65,7 @@ function initFogUI() {
 /**
  * Clamp puro del slider `fogNear`.
  */
-function clampFogNear(value, far) {
+export function clampFogNear(value, far) {
   const raw = Number(value);
   if (!Number.isFinite(raw)) return FOG_NEAR_MIN;
 
@@ -66,7 +78,7 @@ function clampFogNear(value, far) {
 /**
  * Clamp puro del slider `fogFar`.
  */
-function clampFogFar(value, near) {
+export function clampFogFar(value, near) {
   const raw = Number(value);
   if (!Number.isFinite(raw)) return FOG_FAR_MIN;
 

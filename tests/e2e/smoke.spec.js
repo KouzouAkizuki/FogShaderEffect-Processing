@@ -2,7 +2,8 @@
  * Smoke E2E de la demo.
  */
 
-const { test, expect } = require('@playwright/test');
+import { test, expect } from '@playwright/test';
+
 const GL_DRIVER_NOISE =
   /GL Driver Message|GPU stall|SwiftShader|Automatic fallback to software WebGL/i;
 

@@ -1,5 +1,11 @@
-// Estado
-let grassTex, pathTex, treeTex, trunkTex, rockTex;
+import { NOISE_SEED } from './config.js';
+
+// Estado de las texturas generadas.
+export let grassTex;
+export let pathTex;
+export let treeTex;
+export let trunkTex;
+export let rockTex;
 
 function makeGraphics(W, H) {
   const g = createGraphics(W, H);
@@ -7,7 +13,7 @@ function makeGraphics(W, H) {
   return g;
 }
 
-function makeTextures() {
+export function makeTextures() {
   noiseSeed(NOISE_SEED);
   grassTex = makeGrassTex();
   pathTex = makePathTex();
@@ -16,7 +22,7 @@ function makeTextures() {
   rockTex = makeRockTex();
 }
 
-function tileNoise(sizeX, sizeY, scale, x, y) {
+export function tileNoise(sizeX, sizeY, scale, x, y) {
   const mx = Math.min(x, sizeX - x) * scale;
   const my = Math.min(y, sizeY - y) * scale;
   return noise(mx, my);

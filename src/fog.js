@@ -1,3 +1,5 @@
+import { fogColor, fogNear, fogFar } from './config.js';
+
 const fogVert = `
 attribute vec3 aPosition;
 attribute vec2 aTexCoord;
@@ -41,11 +43,12 @@ void main(void) {
 
 let fogShader = null;
 
-function initFog() {
+export function initFog() {
   fogShader = createShader(fogVert, fogFrag);
 }
 
-function applyFog() {
+
+export function applyFog() {
   if (!fogShader) return;
   shader(fogShader);
   fogShader.setUniform('uFogColor', fogColor);
