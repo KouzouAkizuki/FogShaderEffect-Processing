@@ -24,6 +24,7 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
 - [Parámetros clave](#parámetros-clave)
 - [Rendimiento y soporte móvil](#rendimiento-y-soporte-móvil)
 - [Herramientas de desarrollo](#herramientas-de-desarrollo)
+- [Pruebas](#pruebas)
 - [Despliegue](#despliegue)
 - [Licencia](#licencia)
 
@@ -38,7 +39,10 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md)                                             | Cómo contribuir: licencia, correr localmente, orden de `<script>`, sintonizado en `config.js`, bump de `?v=N`, commits |
 | [`.github/ISSUE_TEMPLATE/bug_report.yml`](../.github/ISSUE_TEMPLATE/bug_report.yml) | Plantilla de reporte de bug (entorno, pasos, consola)                                                                  |
 | [`.github/pull_request_template.md`](../.github/pull_request_template.md)           | Plantilla de pull request (qué cambia, cómo se probó, checklist de docs)                                               |
-| [`package.json`](../package.json)                                                   | Scripts de desarrollo (lint, format, serve) y devDependencies                                                          |
+| [`package.json`](../package.json)                                                   | Scripts de desarrollo (lint, format, serve, test:unit, test:e2e) y devDependencies                                     |
+| [`vitest.config.js`](../vitest.config.js)                                           | Configuración de Vitest (entorno `node`, cobertura excluyendo `p5.min.js`)                                             |
+| [`playwright.config.js`](../playwright.config.js)                                   | Configuración de Playwright (servidor estático en `src/`, proyectos chromium/firefox)                                  |
+| [`tests/`](../tests/)                                                               | Pruebas: `unit/` (Vitest) y `e2e/` (Playwright), con `helpers/` de carga de la escena                                  |
 | [`eslint.config.js`](../eslint.config.js)                                           | Configuración flat de ESLint (globals de p5 y del proyecto)                                                            |
 | [`.prettierrc`](../.prettierrc) / [`.prettierignore`](../.prettierignore)           | Estilo de formato y rutas excluidas                                                                                    |
 | [`LICENSE`](../LICENSE)                                                             | Licencia AGPL-3.0 del proyecto                                                                                         |
@@ -78,9 +82,21 @@ Y abrir `http://localhost:8000` en el navegador. Requiere soporte WebGL.
 ├── LICENSE
 ├── package.json
 ├── package-lock.json
+├── playwright.config.js
+├── vitest.config.js
 ├── README.md
 ├── docs/
 │   └── documentacion.md
+├── tests/
+│   ├── helpers/
+│   │   ├── load-scene.js
+│   │   └── p5-stub.js
+│   ├── unit/
+│   │   ├── fog-clamps.test.js
+│   │   ├── forest.test.js
+│   │   └── textures.test.js
+│   └── e2e/
+│       └── smoke.spec.js
 └── src/
     ├── index.html
     ├── libraries/
@@ -222,12 +238,16 @@ Además: `MAX_DELTA_MS` (100 ms) limita el avance del reloj en frames largos, y 
 
 La app **no tiene build**, pero el repo incluye calidad estática y CI. Las dependencias son solo de desarrollo (eslint, prettier, globals) y se instalan con `npm install`.
 
-| Script                 | Qué hace                                            |
-| ---------------------- | --------------------------------------------------- |
-| `npm run lint`         | ESLint sobre todo el repo                           |
-| `npm run format`       | Prettier reescribe el código con el estilo del repo |
-| `npm run format:check` | Verifica el formato sin escribir (lo usa el CI)     |
-| `npm run serve`        | Sirve [`src/`](../src/) para ver la demo            |
+| Script                     | Qué hace                                                                  |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `npm run lint`             | ESLint sobre todo el repo                                                 |
+| `npm run format`           | Prettier reescribe el código con el estilo del repo                       |
+| `npm run format:check`     | Verifica el formato sin escribir (lo usa el CI)                           |
+| `npm run serve`            | Sirve [`src/`](../src/) para ver la demo                                  |
+| `npm run test:unit`        | Vitest sobre [`tests/unit/`](../tests/unit/) (lógica pura, sin navegador) |
+| `npm run test:unit:watch`  | Ídem en modo watch                                                        |
+| `npm run test:e2e`         | Playwright sobre [`tests/e2e/`](../tests/e2e/) (navegador real)           |
+| `npm run test:e2e:install` | Descarga los navegadores de Playwright (solo la primera vez)              |
 
 ### ESLint (flat config, v9)
 
@@ -247,7 +267,65 @@ La app **no tiene build**, pero el repo incluye calidad estática y CI. Las depe
 
 Job `lint` en matriz **ubuntu-latest + windows-latest** con Node 20 y caché npm (`actions/setup-node@v4` + `cache: npm`), que ejecuta `npm ci`, `npm run lint` y `npm run format:check`. `fail-fast: false` para que un fallo en Windows no oculte el de Linux.
 
-Quedan comentados los esqueletos de los jobs `unit` (Vitest + cobertura) y `e2e` (Playwright, matriz chromium/firefox) para las etapas siguientes.
+Además, los jobs `unit` (Vitest con cobertura, artefacto `coverage-unit`) y `e2e` (Playwright en matriz `chromium`/`firefox`, artefacto `playwright-report-<browser>`, `retention-days: 7`). Ver [Pruebas](#pruebas).
+
+## Pruebas
+
+Dos niveles, ambos sin tocar la app en producción: la lógica pura se testea en Node y el arranque real se comprueba en un navegador.
+
+```sh
+npm install                  # solo la primera vez
+npm run test:e2e:install     # descarga chromium y firefox (solo la primera vez)
+
+npm run test:unit            # Vitest — rápido, sin navegador
+npm run test:e2e             # Playwright — levanta su propio servidor estático
+```
+
+### Unitarias (Vitest + jsdom)
+
+[`tests/unit/`](../tests/unit/) prueba la lógica de negocio con los scripts **reales** de `src/`, no con copias: [`tests/helpers/load-scene.js`](../tests/helpers/load-scene.js) carga `config.js → fog.js → textures.js → entities.js → ui.js → main.js` en un `vm` con DOM de jsdom, respetando el orden de dependencias del proyecto. [`tests/helpers/p5-stub.js`](../tests/helpers/p5-stub.js) sustituye la API de p5 por un mínimo determinista (LCG para `random`/`randomSeed` y value noise para `noise`/`noiseSeed`), de modo que `generateForest()` y las texturas dan **el mismo resultado en cada ejecución**.
+
+| Archivo                                                  | Qué cubre                                                                                                                              |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [`fog-clamps.test.js`](../tests/unit/fog-clamps.test.js) | `clampFogNear` / `clampFogFar`: rangos, gap mínimo `FOG_MIN_GAP`, `NaN`, strings del DOM, invariantes en arrastres                     |
+| [`forest.test.js`](../tests/unit/forest.test.js)         | `collisionRadius` por tipo, `fits()` (misma posición → false, distancia exacta → true) y `generateForest()` determinista y sin solapes |
+| [`textures.test.js`](../tests/unit/textures.test.js)     | Teselabilidad de `tileNoise()`: simetría de bordes en los 5 tamaños reales y salto de costura por debajo del grano                     |
+
+Estos tests existen porque la lógica que causó el **render negro en Brave** (los sliders de niebla cruzándose) vive ahora en funciones puras: [`clampFogNear()`](../src/ui.js) y [`clampFogFar()`](../src/ui.js) son las que usan los listeners `input`, así que lo que se prueba es exactamente lo que corre en la demo.
+
+La cobertura se mide con `npm run test:unit -- --coverage`, que **excluye `src/libraries/p5.min.js`** (bundle vendorizado minificado: medirla arruinaría el porcentaje).
+
+> **Limitación conocida del informe:** el provider `v8` de Vitest no asocia el código ejecutado dentro de un contexto `vm` con su archivo de origen, así que el porcentaje sale en **0 %** aunque los 44 tests pasen. No es un fallo de los tests: es una consecuencia de que la app use scripts clásicos. La cobertura útil de esta etapa la aporta el E2E (ejecuta la demo entera en un navegador real); el informe se medirá de verdad cuando la Etapa 7 migre a ES modules y los tests puedan hacer `import` estáticos. El job `unit` del CI ya sube el artefacto `coverage-unit` para tener el esqueleto listo.
+
+### E2E (Playwright)
+
+[`tests/e2e/smoke.spec.js`](../tests/e2e/smoke.spec.js) arranca la demo en un navegador real con el `webServer` de Playwright (`serve src -l 3000`, resuelto desde `node_modules`) y comprueba:
+
+1. **Consola limpia**: cero errores y cero warnings (esto captura los `console.assert` de [`verifyNoCollisions()`](../src/entities.js) y cualquier fallo de compilación del shader). Se filtran únicamente los mensajes del **driver OpenGL** (`GL Driver Message`, `GPU stall due to ReadPixels`), que emite el navegador por rendimiento —no la app— y son inevitables con SwiftShader.
+2. **Canvas de la escena visible** (`canvas.p5Canvas`) y `window.__fogScene` disponible tras `setup()`.
+3. **Bosque generado**: `elements.length > 0` y solo tipos `tree`/`rock`.
+4. **Invariante del gap**: al llevar `#fog-near` al máximo (y `#fog-far` al mínimo) se verifica vía `__fogScene` que `fogNear <= fogFar - 10`.
+
+> **Detalle trampa del locator:** p5 deja en el DOM **seis** `<canvas>`: el de la escena más los cinco de `createGraphics()` (las texturas procedurales). Un `page.locator('canvas')` genérico provoca _strict mode violation_ en Playwright, por lo que el test usa `canvas.p5Canvas`.
+
+El hook [`installDebugHook()`](../src/main.js) es lo que hace posible comprobar **estado** en vez de píxeles: expone getters de `elements`, `fogNear` y `fogFar` sobre `window.__fogScene`.
+
+> **WebGL en CI:** el proyecto `chromium` lanza el navegador con `--use-angle=swiftshader` (render por software), porque los runners de GitHub no tienen GPU. `firefox` se mantiene en `continue-on-error` las primeras semanas por ser el más propenso a flakiness con WebGL; se retira cuando la suite sea estable.
+
+### Correrlas en Windows y Linux
+
+Los dos comandos funcionan igual en ambos sistemas (no hay scripts shell ni rutas absolutas):
+
+```sh
+npm run test:unit     # Windows (cmd / PowerShell) y Linux idénticos
+npm run test:e2e      # ídem
+```
+
+Requisitos: Node 20+ y, para E2E, los navegadores descargados con `npm run test:e2e:install`. El E2E necesita el puerto **3000** libre (`playwright.config.js` lo fija como `baseURL`); si está ocupado, Playwright reutiliza el servidor que ya esté sirviendo `src/` cuando se ejecuta en local.
+
+El `webServer` arranca `serve` desde `node_modules` (es una devDependency) en vez de usar `npx serve`: con `npx` el arranque intenta descargar el paquete y puede superar el timeout en máquinas sin caché.
+
+**Estado verificado en local (Windows, Node 24):** `npm run test:unit` → 44 tests en verde; `npx playwright test --project=chromium` → 4 tests en verde (~30 s).
 
 ## Despliegue
 

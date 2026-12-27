@@ -11,6 +11,24 @@ function setup() {
   generateForest();
   initFog();
   initFogUI();
+  installDebugHook();
+}
+
+/**
+ * Expone el estado interno de la escena para pruebas.
+ */
+function installDebugHook() {
+  window.__fogScene = {
+    get elements() {
+      return elements;
+    },
+    get fogNear() {
+      return fogNear;
+    },
+    get fogFar() {
+      return fogFar;
+    },
+  };
 }
 
 function draw() {

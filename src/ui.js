@@ -38,20 +38,45 @@ function initFogUI() {
   farLabel = document.getElementById('fog-far-val');
 
   nearSlider.addEventListener('input', function () {
-    let n = Number(nearSlider.value);
-    if (n > fogFar - FOG_MIN_GAP) n = fogFar - FOG_MIN_GAP;
-    n = Math.max(FOG_NEAR_MIN, Math.min(FOG_NEAR_MAX, n));
-    nearSlider.value = n;
-    fogNear = n;
-    nearLabel.textContent = Math.round(n);
+    fogNear = clampFogNear(nearSlider.value, fogFar);
+    nearSlider.value = fogNear;
+    nearLabel.textContent = Math.round(fogNear);
   });
 
   farSlider.addEventListener('input', function () {
-    let f = Number(farSlider.value);
-    if (f < fogNear + FOG_MIN_GAP) f = fogNear + FOG_MIN_GAP;
-    f = Math.max(FOG_FAR_MIN, Math.min(FOG_FAR_MAX, f));
-    farSlider.value = f;
-    fogFar = f;
-    farLabel.textContent = Math.round(f);
+    fogFar = clampFogFar(farSlider.value, fogNear);
+    farSlider.value = fogFar;
+    farLabel.textContent = Math.round(fogFar);
   });
+}
+
+/**
+ * Clamp puro del slider `fogNear`.
+ */
+function clampFogNear(value, far) {
+  const raw = Number(value);
+  if (!Number.isFinite(raw)) return FOG_NEAR_MIN;
+
+  const maxByGap = (Number.isFinite(far) ? far : FOG_FAR_MIN) - FOG_MIN_GAP;
+  const upper = Math.min(FOG_NEAR_MAX, maxByGap);
+  const lower = Math.min(FOG_NEAR_MIN, upper);
+  return clampScalar(raw, lower, upper);
+}
+
+/**
+ * Clamp puro del slider `fogFar`.
+ */
+function clampFogFar(value, near) {
+  const raw = Number(value);
+  if (!Number.isFinite(raw)) return FOG_FAR_MIN;
+
+  const minByGap = (Number.isFinite(near) ? near : FOG_NEAR_MIN) + FOG_MIN_GAP;
+  const lower = Math.max(FOG_FAR_MIN, minByGap);
+  const upper = Math.max(FOG_FAR_MAX, lower);
+  return clampScalar(raw, lower, upper);
+}
+
+function clampScalar(value, min, max) {
+  if (!Number.isFinite(value)) return min;
+  return Math.max(min, Math.min(max, value));
 }

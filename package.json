@@ -7,11 +7,20 @@
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "serve": "npx serve src"
+    "serve": "npx serve src",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium firefox"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@vitest/coverage-v8": "^2.1.0",
     "eslint": "^9.0.0",
     "globals": "^15.0.0",
-    "prettier": "^3.0.0"
+    "jsdom": "^25.0.0",
+    "prettier": "^3.0.0",
+    "serve": "^14.2.0",
+    "vitest": "^2.1.0"
   }
 }

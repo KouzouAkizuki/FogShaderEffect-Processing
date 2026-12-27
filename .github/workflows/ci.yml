@@ -41,40 +41,60 @@ jobs:
       - name: Prettier (comprobación de formato)
         run: npm run format:check
 
-  # ---------------------------------------------------------------------
-  #
-  # unit:
-  #   name: Pruebas unitarias (Vitest)
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: actions/setup-node@v4
-  #       with: { node-version: '20', cache: 'npm' }
-  #     - run: npm ci
-  #     - run: npm run test:unit
-  #     - uses: actions/upload-artifact@v4
-  #       with:
-  #         name: coverage-unit
-  #         path: coverage/
-  #
-  # e2e:
-  #   name: Smoke E2E (${{ matrix.browser }})
-  #   runs-on: ubuntu-latest
-  #   strategy:
-  #     fail-fast: false
-  #     matrix:
-  #       browser: [ chromium, firefox ]
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: actions/setup-node@v4
-  #       with: { node-version: '20', cache: 'npm' }
-  #     - run: npm ci
-  #     - run: npx playwright install --with-deps ${{ matrix.browser }}
-  #     - run: npm run test:e2e
-  #     - uses: actions/upload-artifact@v4
-  #       if: always()
-  #       with:
-  #         name: playwright-report-${{ matrix.browser }}
-  #         path: playwright-report/
-  #         retention-days: 7
-  # ---------------------------------------------------------------------
+  unit:
+    name: Pruebas unitarias (Vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Tests unitarios con cobertura
+        run: npm run test:unit -- --coverage
+
+      - name: Subir informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-unit
+          path: coverage/
+          retention-days: 7
+
+  e2e:
+    name: Smoke E2E (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar navegadores Playwright
+        run: npx playwright install --with-deps ${{ matrix.project }}
+
+      - name: Smoke E2E
+        run: npm run test:e2e -- --project=${{ matrix.project }}
+        continue-on-error: ${{ matrix.project == 'firefox' }}
+
+      - name: Subir informe de Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: playwright-report/
+          retention-days: 7

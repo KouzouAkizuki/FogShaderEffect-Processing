@@ -203,12 +203,32 @@ const projectGlobals = {
   drawForest: 'readonly',
   // ui.js
   initFogUI: 'readonly',
+  clampFogNear: 'readonly',
+  clampFogFar: 'readonly',
+  clampScalar: 'readonly',
   // main.js — orquestación
   setupCamera: 'readonly',
+  installDebugHook: 'readonly',
 };
 
 /** Todos los globals conocidos. */
 const allGlobals = { ...globals.browser, ...p5Globals, ...projectGlobals };
+
+/**
+ * Globals del entorno de pruebas.
+ */
+const testGlobals = {
+  ...globals.browser,
+  __fogScene: 'writable',
+  expect: 'readonly',
+  describe: 'readonly',
+  it: 'readonly',
+  test: 'readonly',
+  beforeAll: 'readonly',
+  beforeEach: 'readonly',
+  afterAll: 'readonly',
+  afterEach: 'readonly',
+};
 
 module.exports = [
   {
@@ -233,8 +253,21 @@ module.exports = [
     },
   },
   {
-    // Archivos de configuración Node
-    files: ['*.config.js', '*.config.cjs'],
+    // Pruebas.
+    files: ['tests/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: { ...allGlobals, ...globals.node, ...testGlobals },
+    },
+    rules: {
+      'no-undef': 'error',
+      'no-unused-vars': 'warn',
+    },
+  },
+  {
+    // Archivos de configuración Node (CommonJS)
+    files: ['*.config.js', '*.config.cjs', '*.config.mjs'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',
