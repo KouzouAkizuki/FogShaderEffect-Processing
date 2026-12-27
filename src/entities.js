@@ -1,4 +1,5 @@
 import {
+  fogFar,
   GRASS_SIZE,
   GROUND_DETAIL,
   PATH_SUNK,
@@ -124,11 +125,45 @@ export function verifyNoCollisions() {
   }
 }
 
-export function drawForest() {
-  for (const e of elements) {
+/**
+ * Dibuja el bosque aplicando culling por distancia.
+ */
+export function drawForest(list = elements, camera = null, far = null) {
+  const cam = camera || lastCamera;
+  const limit = far === null ? fogFar : far;
+  let drawn = 0;
+  let culled = 0;
+
+  for (const e of list) {
+    if (cullingEnabled && cam !== null && isHiddenByFog(e, cam, limit)) {
+      culled++;
+      continue;
+    }
     drawElement(e);
+    drawn++;
   }
+
+  return { drawn, culled };
 }
+
+export function isHiddenByFog(e, camera, far) {
+  const dx = e.x - camera.x;
+  const dz = e.z - camera.z;
+  const limit = far + collisionRadius(e);
+  return dx * dx + dz * dz > limit * limit;
+}
+
+export function setCamera(x, y, z) {
+  lastCamera = { x, y, z };
+}
+
+let lastCamera = null;
+
+export function setCullingEnabled(enabled) {
+  cullingEnabled = enabled !== false;
+}
+
+let cullingEnabled = true;
 
 function drawElement(e) {
   push();

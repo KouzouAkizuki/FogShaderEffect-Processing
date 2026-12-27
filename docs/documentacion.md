@@ -23,6 +23,7 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
   - [Interacción (panel de niebla)](#interacción-panel-de-niebla)
 - [Parámetros clave](#parámetros-clave)
 - [Rendimiento y soporte móvil](#rendimiento-y-soporte-móvil)
+- [Rendimiento: culling por distancia](#rendimiento-culling-por-distancia)
 - [Herramientas de desarrollo](#herramientas-de-desarrollo)
 - [Pruebas](#pruebas)
 - [Despliegue](#despliegue)
@@ -38,7 +39,9 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
 | [`CHANGELOG.md`](../CHANGELOG.md)                                                   | Historial de cambios en formato _Keep a Changelog_, con la entrada de la v1.0.0                                          |
 | [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md)                                       | Contributor Covenant 2.1                                                                                                 |
 | [`scripts/capture-demo.cjs`](../scripts/capture-demo.cjs)                           | Genera las capturas del README con Playwright (`npm run demo:capture`)                                                   |
+| [`scripts/bench-rendimiento.cjs`](../scripts/bench-rendimiento.cjs)                 | Bancada de rendimiento: mide draw calls, geometrías y frame time con y sin culling (Etapa 8)                             |
 | [`docs/documentacion.md`](documentacion.md)                                         | **Fuente de verdad interna** (este archivo): cómo funciona la escena por dentro                                          |
+| [`docs/rendimiento.md`](rendimiento.md)                                             | Métricas de rendimiento antes/después del culling por distancia y cómo reproducirlas                                     |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md)                                             | Cómo contribuir: licencia, correr localmente (servidor obligatorio), estructura ESM, sintonizado en `config.js`, commits |
 | [`.github/ISSUE_TEMPLATE/bug_report.yml`](../.github/ISSUE_TEMPLATE/bug_report.yml) | Plantilla de reporte de bug (entorno, pasos, consola)                                                                    |
 | [`.github/pull_request_template.md`](../.github/pull_request_template.md)           | Plantilla de pull request (qué cambia, cómo se probó, checklist de docs)                                                 |
@@ -88,8 +91,10 @@ Y abrir `http://localhost:8000` en el navegador. Requiere soporte WebGL.
 ├── docs/
 │   ├── demo.png
 │   ├── demo-dense.png
-│   └── documentacion.md
+│   ├── documentacion.md
+│   └── rendimiento.md
 ├── scripts/
+│   ├── bench-rendimiento.cjs
 │   └── capture-demo.cjs
 ├── tests/
 │   ├── helpers/
@@ -248,6 +253,15 @@ Todo el sintonizado vive en [`config.js`](../src/config.js) — sin tocar lógic
 
 Además: `MAX_DELTA_MS` (100 ms) limita el avance del reloj en frames largos, y [`windowResized()`](../src/main.js) usa un debounce de 150 ms para redimensionar el canvas y reaplicar el shader.
 
+## Rendimiento: culling por distancia
+
+[`drawForest()`](../src/entities.js) aplica **culling por distancia**: salta los elementos cuya distancia en el plano XZ a la cámara supera `fogFar + collisionRadius(e)` —es decir, los que el propio shader ya habría fundido por completo con el color de la niebla (ver [`fogFrag`](../src/fog.js)). Como el fondo se pinta con el mismo `fogColor`, omitirlos **no cambia ni un píxel** de la imagen.
+
+- **Umbral en vivo**: [`drawForest()`](../src/entities.js) lee `fogFar` de [`config.js`](../src/config.js) en cada frame (binding vivo de ES module), así que el recorte sigue al slider sin sincronización adicional. [`setCamera(x, y, z)`](../src/entities.js) registra la posición de cámara que usa [`setupCamera()`](../src/main.js) en cada frame.
+- **Umbral conservador**: se usa el **radio de colisión** ([`collisionRadius()`](../src/entities.js), mayor que el radio visual) para no recortar nunca un elemento que todavía asoma por el borde.
+- **Interruptor**: [`setCullingEnabled(enabled)`](../src/entities.js) existe para la bancada de rendimiento, que necesita medir el caso "sin culling" con el mismo código; en la app nunca se llama. El hook [`window.__fogScene`](../src/main.js) expone `camera()`, `culling()`, `isCullingEnabled()` y `setCullingEnabled()` para pruebas y mediciones.
+- **Métricas**: [`scripts/bench-rendimiento.cjs`](../scripts/bench-rendimiento.cjs) mide draw calls, geometrías y frame time con y sin culling; los números antes/después y cómo reproducirlos están en [`docs/rendimiento.md`](rendimiento.md). Resumen: con la niebla por defecto (`fogFar = 500`) el ahorro es pequeño (~2,5 % de draw calls) porque casi ningún elemento supera el umbral; con niebla densa (`fogFar = 160`) se cullean ~77 de cada 100 elementos y los draw calls caen un ~76 %.
+
 ## Herramientas de desarrollo
 
 La app **no tiene build**, pero el repo incluye calidad estática y CI. Las dependencias son solo de desarrollo (eslint, prettier, globals) y se instalan con `npm install`.
@@ -264,6 +278,8 @@ La app **no tiene build**, pero el repo incluye calidad estática y CI. Las depe
 | `npm run test:e2e:install` | Descarga los navegadores de Playwright (solo la primera vez)                                   |
 | `npm run demo:serve`       | Sirve `src/` en el puerto 3000 (el que espera el script de capturas)                           |
 | `npm run demo:capture`     | Regenera [`docs/demo.png`](../docs/demo.png) y [`docs/demo-dense.png`](../docs/demo-dense.png) |
+
+> La bancada de rendimiento ([`scripts/bench-rendimiento.cjs`](../scripts/bench-rendimiento.cjs)) no tiene script npm: se ejecuta con `node` sobre la demo servida, con flags `--fog`, `--fog-near`, `--frames`, `--out`, `--culling=off` y `--no-capture` (ver [Rendimiento: culling por distancia](#rendimiento-culling-por-distancia) y [`docs/rendimiento.md`](rendimiento.md)).
 
 ### Capturas de la demo
 
@@ -318,11 +334,11 @@ npm run test:e2e             # Playwright — levanta su propio servidor estáti
 
 [`tests/unit/`](../tests/unit/) prueba la lógica de negocio con los módulos **reales** de `src/` mediante `import` estáticos (no hay copias ni `vm`): cada test importa directamente lo que quiere verificar. [`tests/helpers/load-scene.js`](../tests/helpers/load-scene.js) (`setupTestEnv()`) instala el entorno que antes daba el scope compartido de los scripts clásicos: un DOM de jsdom (`window`, `document`, `navigator`) y la API de p5. [`tests/helpers/p5-stub.js`](../tests/helpers/p5-stub.js) (`installP5Globals()`) sustituye la API de p5 por un mínimo determinista (LCG para `random`/`randomSeed` y value noise para `noise`/`noiseSeed`), de modo que `generateForest()` y las texturas dan **el mismo resultado en cada ejecución**.
 
-| Archivo                                                  | Qué cubre                                                                                                                              |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`fog-clamps.test.js`](../tests/unit/fog-clamps.test.js) | `clampFogNear` / `clampFogFar`: rangos, gap mínimo `FOG_MIN_GAP`, `NaN`, strings del DOM, invariantes en arrastres                     |
-| [`forest.test.js`](../tests/unit/forest.test.js)         | `collisionRadius` por tipo, `fits()` (misma posición → false, distancia exacta → true) y `generateForest()` determinista y sin solapes |
-| [`textures.test.js`](../tests/unit/textures.test.js)     | Teselabilidad de `tileNoise()`: simetría de bordes en los 5 tamaños reales y salto de costura por debajo del grano                     |
+| Archivo                                                  | Qué cubre                                                                                                                                                                                                  |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`fog-clamps.test.js`](../tests/unit/fog-clamps.test.js) | `clampFogNear` / `clampFogFar`: rangos, gap mínimo `FOG_MIN_GAP`, `NaN`, strings del DOM, invariantes en arrastres                                                                                         |
+| [`forest.test.js`](../tests/unit/forest.test.js)         | `collisionRadius` por tipo, `fits()` (misma posición → false, distancia exacta → true), `generateForest()` determinista y sin solapes, y el culling (`isHiddenByFog` / `drawForest` / `setCullingEnabled`) |
+| [`textures.test.js`](../tests/unit/textures.test.js)     | Teselabilidad de `tileNoise()`: simetría de bordes en los 5 tamaños reales y salto de costura por debajo del grano                                                                                         |
 
 Estos tests existen porque la lógica que causó el **render negro en Brave** (los sliders de niebla cruzándose) vive ahora en funciones puras: [`clampFogNear()`](../src/ui.js) y [`clampFogFar()`](../src/ui.js) son las que usan los listeners `input`, así que lo que se prueba es exactamente lo que corre en la demo.
 
@@ -341,7 +357,7 @@ La cobertura se mide con `npm run test:unit -- --coverage`, que **excluye `src/l
 
 > **Detalle trampa del locator:** p5 deja en el DOM **seis** `<canvas>`: el de la escena más los cinco de `createGraphics()` (las texturas procedurales). Un `page.locator('canvas')` genérico provoca _strict mode violation_ en Playwright, por lo que el test usa `canvas.p5Canvas`.
 
-El hook [`installDebugHook()`](../src/main.js) es lo que hace posible comprobar **estado** en vez de píxeles: expone getters de `elements`, `fogNear` y `fogFar` sobre `window.__fogScene`.
+El hook [`installDebugHook()`](../src/main.js) es lo que hace posible comprobar **estado** en vez de píxeles: expone getters de `elements`, `fogNear` y `fogFar`, además de `camera()`, `culling()`, `isCullingEnabled()` y `setCullingEnabled()` sobre `window.__fogScene` (estos últimos los usa la bancada de rendimiento para medir el caso con y sin culling).
 
 > **WebGL en CI:** el proyecto `chromium` lanza el navegador con `--use-angle=swiftshader` (render por software), porque los runners de GitHub no tienen GPU. `firefox` se mantiene en `continue-on-error` las primeras semanas por ser el más propenso a flakiness con WebGL; se retira cuando la suite sea estable.
 
@@ -358,7 +374,7 @@ Requisitos: Node 20+ y, para E2E, los navegadores descargados con `npm run test:
 
 El `webServer` arranca `serve` desde `node_modules` (es una devDependency) en vez de usar `npx serve`: con `npx` el arranque intenta descargar el paquete y puede superar el timeout en máquinas sin caché.
 
-**Estado verificado en local (Windows, Node 24):** `npm run test:unit` → 43 tests en verde; `npx playwright test --project=chromium` → 4 tests en verde (~45 s).
+**Estado verificado en local (Windows, Node 24):** `npm run test:unit` → 50 tests en verde; `npx playwright test --project=chromium` → 4 tests en verde (~22 s).
 
 ## Despliegue
 

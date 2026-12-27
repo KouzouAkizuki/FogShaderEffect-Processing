@@ -15,13 +15,26 @@ import {
   fogFar,
 } from './config.js';
 import { makeTextures } from './textures.js';
-import { generateForest, drawGround, drawPath, drawForest, elements } from './entities.js';
+import {
+  generateForest,
+  drawGround,
+  drawPath,
+  drawForest,
+  setCamera,
+  setCullingEnabled as setEntitiesCulling,
+  elements,
+} from './entities.js';
 import { initFog, applyFog } from './fog.js';
 import { initFogUI } from './ui.js';
 
 let t = 0;
 let resizeTimer = null;
 
+let lastCamera = null;
+
+let lastCulling = { drawn: 0, culled: 0 };
+
+let cullingEnabled = true;
 
 export function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL);
@@ -50,6 +63,19 @@ export function installDebugHook() {
     get fogFar() {
       return fogFar;
     },
+    camera() {
+      return lastCamera;
+    },
+    culling() {
+      return lastCulling;
+    },
+    isCullingEnabled() {
+      return cullingEnabled;
+    },
+    setCullingEnabled(value) {
+      cullingEnabled = value !== false;
+      setEntitiesCulling(cullingEnabled);
+    },
   };
 }
 
@@ -63,7 +89,7 @@ export function draw() {
   applyFog();
   drawGround();
   drawPath();
-  drawForest();
+  lastCulling = drawForest();
 }
 
 export function windowResized() {
@@ -93,6 +119,8 @@ function setupCamera(theta) {
   const ly = y;
   const lz = PATH_RADIUS * sin(a);
 
+  lastCamera = { x, y, z };
+  setCamera(x, y, z);
   camera(x, y, z, lx, ly, lz, 0, 1, 0);
 }
 

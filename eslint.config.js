@@ -201,6 +201,9 @@ const projectGlobals = {
   drawTree: 'readonly',
   drawRock: 'readonly',
   drawForest: 'readonly',
+  isHiddenByFog: 'readonly',
+  setCamera: 'readonly',
+  setCullingEnabled: 'readonly',
   // ui.js
   initFogUI: 'readonly',
   clampFogNear: 'readonly',

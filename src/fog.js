@@ -47,7 +47,6 @@ export function initFog() {
   fogShader = createShader(fogVert, fogFrag);
 }
 
-
 export function applyFog() {
   if (!fogShader) return;
   shader(fogShader);

@@ -12,6 +12,9 @@ import {
   fits,
   generateForest,
   setElements,
+  isHiddenByFog,
+  drawForest,
+  setCullingEnabled,
   elements as liveElements,
 } from '../../src/entities.js';
 import {
@@ -141,6 +144,72 @@ describe('generación del bosque', () => {
         const inBand = bands.some(([lo, hi]) => r >= lo - 1 && r <= hi + 1);
         expect(inBand).toBe(true);
       }
+    });
+  });
+
+  describe('culling por distancia (Etapa 8)', () => {
+    const cam = { x: 0, y: 30, z: 0 };
+
+    test('isHiddenByFog: dentro del umbral (fogFar + radio) no se oculta', () => {
+      const e = { type: 'tree', x: 100, z: 0, w: 20 };
+      const limit = 500 + collisionRadius(e);
+      expect(isHiddenByFog(e, cam, limit)).toBe(false);
+    });
+
+    test('isHiddenByFog: más allá del umbral sí se oculta', () => {
+      const e = { type: 'tree', x: 700, z: 0, w: 20 };
+      const limit = 500 + collisionRadius(e);
+      expect(isHiddenByFog(e, cam, limit)).toBe(true);
+    });
+
+    test('isHiddenByFog: usa el plano XZ, la altura de cámara no interviene', () => {
+      const e = { type: 'tree', x: 0, z: 700, w: 20 };
+      const nearCam = { x: 0, y: 5, z: 0 };
+      const farCam = { x: 0, y: 500, z: 0 };
+      const limit = 500 + collisionRadius(e);
+      expect(isHiddenByFog(e, nearCam, limit)).toBe(true);
+      expect(isHiddenByFog(e, farCam, limit)).toBe(true);
+    });
+
+    test('isHiddenByFog: el margen del radio de colisión protege el borde', () => {
+      const e = { type: 'tree', x: 0, z: 500, w: 20 };
+      const r = collisionRadius(e);
+      expect(isHiddenByFog(e, cam, 500 - r - 0.001)).toBe(true);
+      expect(isHiddenByFog(e, cam, 500 - r + 0.001)).toBe(false);
+    });
+
+    test('drawForest sin culling: dibuja todos los elementos', () => {
+      setCullingEnabled(false);
+      try {
+        const list = [
+          { type: 'tree', x: 0, z: 0, w: 20 },
+          { type: 'rock', x: 900, z: 0, w: 10 },
+        ];
+        const result = drawForest(list, cam, 500);
+        expect(result.drawn).toBe(2);
+        expect(result.culled).toBe(0);
+      } finally {
+        setCullingEnabled(true);
+      }
+    });
+
+    test('drawForest con culling: separa dibujados de culleados', () => {
+      setCullingEnabled(true);
+      const list = [
+        { type: 'tree', x: 0, z: 0, w: 20 },
+        { type: 'rock', x: 900, z: 0, w: 10 },
+        { type: 'tree', x: -300, z: 0, w: 20 },
+      ];
+      const result = drawForest(list, cam, 500);
+      expect(result.drawn).toBe(2);
+      expect(result.culled).toBe(1);
+    });
+
+    test('drawForest: el umbral por defecto sigue a fogFar de config', () => {
+      const far = { type: 'tree', x: 0, z: 600, w: 20 };
+      expect(drawForest([far], cam).culled).toBe(1);
+      const near = { type: 'tree', x: 0, z: 100, w: 20 };
+      expect(drawForest([near], cam).culled).toBe(0);
     });
   });
 });
