@@ -8,6 +8,7 @@ import { setupTestEnv } from '../helpers/load-scene.js';
 setupTestEnv();
 
 import { clampFogNear, clampFogFar } from '../../src/ui.js';
+import { detectIsMobile } from '../../src/config.js';
 import {
   FOG_NEAR_MIN,
   FOG_NEAR_MAX,
@@ -135,5 +136,19 @@ describe('clampFogNear / clampFogFar', () => {
       expect(Number.isFinite(near)).toBe(true);
       expect(Number.isFinite(far)).toBe(true);
     });
+  });
+});
+
+describe('detectIsMobile', () => {
+  test('detecta user agents móviles conocidos', () => {
+    expect(detectIsMobile('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')).toBe(true);
+    expect(detectIsMobile('Mozilla/5.0 (Linux; Android 14; Pixel 8)')).toBe(true);
+    expect(detectIsMobile('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)')).toBe(true);
+  });
+
+  test('no marca desktops ni cadenas vacías', () => {
+    expect(detectIsMobile('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe(false);
+    expect(detectIsMobile('')).toBe(false);
+    expect(detectIsMobile()).toBe(false); // sin argumento: default ''
   });
 });

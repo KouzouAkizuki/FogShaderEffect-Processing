@@ -17,7 +17,19 @@ export function setFogFar(value) {
 }
 
 // --- Detección de dispositivo ---
-export const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+// Pura y testeable: recibe el userAgent explícitamente.
+export function detectIsMobile(userAgent = '') {
+  return /Android|iPhone|iPad|iPod|Mobi/i.test(userAgent);
+}
+
+// Defensivo: `navigator` no existe en Node < 21 (p. ej. el runner de CI en Node 20),
+// y los módulos ESM se evalúan antes de que los tests definan el global.
+const _userAgent =
+  typeof navigator !== 'undefined' && typeof navigator.userAgent === 'string'
+    ? navigator.userAgent
+    : '';
+
+export const IS_MOBILE = detectIsMobile(_userAgent);
 export const MAX_PIXEL_DENSITY = IS_MOBILE ? 1.5 : 2;
 export const FRAME_RATE_TARGET = IS_MOBILE ? 30 : 60;
 export const MAX_DELTA_MS = 100;
