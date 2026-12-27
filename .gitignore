@@ -1,2 +1,14 @@
 .env
 .env/*
+
+# Dependencias de Node (eslint, prettier, globals)
+node_modules/
+
+# Artefactos de pruebas y cobertura
+coverage/
+playwright-report/
+test-results/
+
+# Informes generados por la bancada de rendimiento (Etapa 8)
+bench-*.json
+bench-*.png

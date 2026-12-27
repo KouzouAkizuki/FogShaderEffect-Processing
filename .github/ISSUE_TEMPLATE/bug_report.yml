@@ -1,0 +1,85 @@
+name: Reportar un bug
+description: Algo no funciona como se espera en la demo o al correr el proyecto localmente
+title: '[bug]: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar. Cuanto más concreto sea el reporte, más rápido se atiende.
+        Si el fallo es visual (la escena se ve mal), adjunta una captura: ayuda mucho.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción del bug
+      description: Qué esperas que pase y qué pasa en realidad.
+      placeholder: Al mover el slider de niebla cercana al máximo, la escena se pone negra...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      description: Secuencia exacta, desde abrir la URL o el servidor local.
+      value: |
+        1. Ir a ...
+        2. Mover el slider ...
+        3. Observar ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado
+      placeholder: La niebla se funde progresivamente sin perder el render.
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Navegador y versión
+      description: Incluye el motor (Chrome/Edge 120, Firefox 121, Safari 17...).
+      placeholder: Chrome 120 (Windows 11)
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Sistema operativo
+      placeholder: Windows 11 / macOS 14 / Ubuntu 24.04 / Android 14
+    validations:
+      required: true
+
+  - type: dropdown
+    id: context
+    attributes:
+      label: ¿Dónde ocurre?
+      description: El proyecto se sirve con un servidor estático; vía file:// puede fallar por CORS.
+      options:
+        - URL pública de GitHub Pages
+        - Servidor local (npx serve src / python -m http.server)
+        - Abriendo src/index.html directamente (file://)
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Errores de consola
+      description: Abre DevTools (F12) → pestaña Console y pega cualquier error o warning.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Contexto adicional
+      description: Capturas, GPU, si pasa siempre o de forma intermitente, etc.
+    validations:
+      required: false
