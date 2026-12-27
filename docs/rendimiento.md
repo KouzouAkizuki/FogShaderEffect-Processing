@@ -1,4 +1,4 @@
-# Métricas de rendimiento (Etapa 8)
+# Métricas de rendimiento
 
 Mediciones de la escena con el banco [`scripts/bench-rendimiento.cjs`](../scripts/bench-rendimiento.cjs), en Chromium con render por software (SwiftShader, el mismo arranque que usa el E2E), viewport 1280×720 @1x y 180 frames de muestreo por medición tras 5 s de calentamiento.
 
