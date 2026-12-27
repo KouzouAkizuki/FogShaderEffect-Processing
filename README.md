@@ -7,16 +7,25 @@
 
 Escena 3D que corre **directamente en el navegador**: una cámara camina en bucle por un camino circular mientras los árboles y rocas **aparecen saliendo de la niebla** y **desaparecen en ella**. Con controles en vivo para ajustar `fogNear` / `fogFar` y explorar el efecto.
 
-**Verlo en vivo:** <https://kouzouakizuki.github.io/FogShaderEffect-Processing/>
+▶ **[Probar la demo en vivo](https://kouzouakizuki.github.io/FogShaderEffect-Processing/)** — no requiere instalación.
 
-<!-- TODO (Etapa 6): sustituir por docs/demo.gif cuando el usuario grabe la demo.
 <p align="center">
-  <img src="docs/demo.gif" alt="Caminata en el anillo brumoso: los árboles aparecen y desaparecen en la niebla" width="800">
+  <a href="https://kouzouakizuki.github.io/FogShaderEffect-Processing/">
+    <img src="docs/demo.png" alt="Caminata en el anillo brumoso: árboles y rocas emergiendo de la niebla, con el panel de control de fogNear y fogFar" width="800">
+  </a>
 </p>
--->
+
+<p align="center">
+  <em>Con la niebla cerrada (<code>fogNear 0</code> / <code>fogFar 160</code>): el fundido por distancia se nota mucho más.</em>
+</p>
+
+<p align="center">
+  <img src="docs/demo-dense.png" alt="La misma escena con la niebla muy cerrada, donde los objetos aparecen y desaparecen a poca distancia" width="800">
+</p>
 
 ## Características
 
+- **Demo en vivo**: [pruébala aquí](https://kouzouakizuki.github.io/FogShaderEffect-Processing/) sin instalar nada.
 - **Niebla por shader GLSL a medida**: aplicada a toda la escena.
 - **Bucle perfecto de 48 s**: al completar la vuelta, la escena vuelve a su estado inicial sin saltos, con rebote de caminata.
 - **Bosque procedural determinista**: árboles y rocas colocados en bandas anulares, sin superposiciones.
@@ -27,15 +36,25 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
 ## Estructura del proyecto
 
 ```
-├── .github/workflows/deploy.yml
+├── .github/workflows/          # CI (lint + unit + e2e) y deploy a Pages
+├── CHANGELOG.md
+├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
 ├── docs/
-│   └── documentacion.md
-└── src/
+│   ├── demo.png                # capturas de la demo (npm run demo:capture)
+│   ├── demo-dense.png
+│   └── documentacion.md        # fuente de verdad interna
+├── scripts/
+│   └── capture-demo.cjs
+├── tests/
+│   ├── unit/                   # Vitest (lógica pura)
+│   ├── e2e/                    # Playwright (navegador real)
+│   └── helpers/
+└── src/                        # ← raíz del sitio publicado
     ├── index.html
     ├── libraries/
-    │   └── p5.min.js
+    │   └── p5.min.js           # vendorizado (p5.js 1.10.0)
     ├── config.js
     ├── fog.js
     ├── textures.js

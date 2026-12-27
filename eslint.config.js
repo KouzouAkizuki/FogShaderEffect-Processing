@@ -266,19 +266,21 @@ module.exports = [
     },
   },
   {
-    // Archivos de configuración Node (CommonJS)
-    files: ['*.config.js', '*.config.cjs', '*.config.mjs'],
+    // Archivos de configuración Node.
+    files: ['*.config.js', '*.config.cjs', '*.config.mjs', 'scripts/**/*.cjs'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',
       globals: {
         ...globals.node,
+        ...globals.browser,
         module: 'writable',
         require: 'readonly',
       },
     },
     rules: {
       'no-undef': 'error',
+      'no-unused-vars': 'warn',
     },
   },
 ];

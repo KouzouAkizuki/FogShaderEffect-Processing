@@ -34,7 +34,10 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
 
 | Documento                                                                           | Propósito                                                                                                              |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| [`README.md`](../README.md)                                                         | Portada pública: características, estructura, cómo correrlo, badges y despliegue                                       |
+| [`README.md`](../README.md)                                                         | Portada pública: características, demo visual, estructura, cómo correrlo, badges y despliegue                          |
+| [`CHANGELOG.md`](../CHANGELOG.md)                                                   | Historial de cambios en formato _Keep a Changelog_, con la entrada de la v1.0.0                                        |
+| [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md)                                       | Contributor Covenant 2.1                                                                                               |
+| [`scripts/capture-demo.cjs`](../scripts/capture-demo.cjs)                           | Genera las capturas del README con Playwright (`npm run demo:capture`)                                                 |
 | [`docs/documentacion.md`](documentacion.md)                                         | **Fuente de verdad interna** (este archivo): cómo funciona la escena por dentro                                        |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md)                                             | Cómo contribuir: licencia, correr localmente, orden de `<script>`, sintonizado en `config.js`, bump de `?v=N`, commits |
 | [`.github/ISSUE_TEMPLATE/bug_report.yml`](../.github/ISSUE_TEMPLATE/bug_report.yml) | Plantilla de reporte de bug (entorno, pasos, consola)                                                                  |
@@ -77,6 +80,7 @@ Y abrir `http://localhost:8000` en el navegador. Requiere soporte WebGL.
 │       └── deploy.yml
 ├── .prettierrc
 ├── .prettierignore
+├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── eslint.config.js
 ├── LICENSE
@@ -86,7 +90,11 @@ Y abrir `http://localhost:8000` en el navegador. Requiere soporte WebGL.
 ├── vitest.config.js
 ├── README.md
 ├── docs/
+│   ├── demo.png
+│   ├── demo-dense.png
 │   └── documentacion.md
+├── scripts/
+│   └── capture-demo.cjs
 ├── tests/
 │   ├── helpers/
 │   │   ├── load-scene.js
@@ -238,16 +246,33 @@ Además: `MAX_DELTA_MS` (100 ms) limita el avance del reloj en frames largos, y 
 
 La app **no tiene build**, pero el repo incluye calidad estática y CI. Las dependencias son solo de desarrollo (eslint, prettier, globals) y se instalan con `npm install`.
 
-| Script                     | Qué hace                                                                  |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `npm run lint`             | ESLint sobre todo el repo                                                 |
-| `npm run format`           | Prettier reescribe el código con el estilo del repo                       |
-| `npm run format:check`     | Verifica el formato sin escribir (lo usa el CI)                           |
-| `npm run serve`            | Sirve [`src/`](../src/) para ver la demo                                  |
-| `npm run test:unit`        | Vitest sobre [`tests/unit/`](../tests/unit/) (lógica pura, sin navegador) |
-| `npm run test:unit:watch`  | Ídem en modo watch                                                        |
-| `npm run test:e2e`         | Playwright sobre [`tests/e2e/`](../tests/e2e/) (navegador real)           |
-| `npm run test:e2e:install` | Descarga los navegadores de Playwright (solo la primera vez)              |
+| Script                     | Qué hace                                                                                       |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm run lint`             | ESLint sobre todo el repo                                                                      |
+| `npm run format`           | Prettier reescribe el código con el estilo del repo                                            |
+| `npm run format:check`     | Verifica el formato sin escribir (lo usa el CI)                                                |
+| `npm run serve`            | Sirve [`src/`](../src/) para ver la demo                                                       |
+| `npm run test:unit`        | Vitest sobre [`tests/unit/`](../tests/unit/) (lógica pura, sin navegador)                      |
+| `npm run test:unit:watch`  | Ídem en modo watch                                                                             |
+| `npm run test:e2e`         | Playwright sobre [`tests/e2e/`](../tests/e2e/) (navegador real)                                |
+| `npm run test:e2e:install` | Descarga los navegadores de Playwright (solo la primera vez)                                   |
+| `npm run demo:serve`       | Sirve `src/` en el puerto 3000 (el que espera el script de capturas)                           |
+| `npm run demo:capture`     | Regenera [`docs/demo.png`](../docs/demo.png) y [`docs/demo-dense.png`](../docs/demo-dense.png) |
+
+### Capturas de la demo
+
+[`scripts/capture-demo.cjs`](../scripts/capture-demo.cjs) (`npm run demo:capture`) abre la demo en Chromium con el mismo arranque por software que usa el E2E (`--use-angle=swiftshader`), espera a que `setup()` termine (comprobando `window.__fogScene`) y dispara dos screenshots de 800×450:
+
+| Archivo                                         | Niebla                     | Uso                         |
+| ----------------------------------------------- | -------------------------- | --------------------------- |
+| [`docs/demo.png`](../docs/demo.png)             | valores por defecto        | imagen principal del README |
+| [`docs/demo-dense.png`](../docs/demo-dense.png) | `fogNear 0` / `fogFar 160` | muestra el fundido cerrado  |
+
+Antes de terminar, el script **verifica que la imagen contiene la escena**: decodifica el PNG (inflate + deshacer filtros, sin dependencias extra) y comprueba luminancia media, proporción de píxeles no negros y colores distintos. Así una captura en negro —el fallo típico si el shader no compila— hace fallar el comando en vez de colarse en el README.
+
+Requiere la demo servida: `npm run demo:serve` en una terminal y `npm run demo:capture` en otra. La URL se puede cambiar con la variable `DEMO_URL`.
+
+> Esto genera **capturas estáticas**, no el GIF animado: para la animación se graba la demo con OBS o la grabación de pantalla del sistema.
 
 ### ESLint (flat config, v9)
 

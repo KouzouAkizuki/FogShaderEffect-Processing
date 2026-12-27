@@ -11,7 +11,9 @@
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:install": "playwright install chromium firefox"
+    "test:e2e:install": "playwright install chromium firefox",
+    "demo:serve": "serve src -l 3000 --no-clipboard",
+    "demo:capture": "node scripts/capture-demo.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",

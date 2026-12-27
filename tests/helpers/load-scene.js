@@ -20,7 +20,6 @@ function readScriptOrder() {
   return order;
 }
 
-
 function loadScene(options = {}) {
   const { withDom = true } = options;
 
