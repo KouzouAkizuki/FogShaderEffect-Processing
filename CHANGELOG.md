@@ -6,6 +6,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Changed
+
+- **Migración a ES modules**: `src/index.html` ahora carga un único `<script type="module" src="main.js">` (más p5.js como script clásico vendorizado) y los seis módulos de `src/` se conectan con `import` / `export` explícitos. Desaparecen el orden de carga manual y los `?v=N` de los `<script>`.
+- Las pruebas unitarias dejan de cargar los scripts en un `vm`: ahora hacen `import` estáticos de los módulos reales de `src/` y solo instalan el entorno (jsdom + stub de p5) con `setupTestEnv()`. La cobertura `v8` de Vitest pasa a medir de verdad `src/`.
+- `eslint.config.js` usa `sourceType: "module"` para `src/` y `tests/`.
+- Documentación actualizada: se elimina la opción de abrir el HTML con `file://` (los módulos lo bloquean por CORS) y se documenta el grafo de imports en su lugar.
+
 ## [1.0.0] - 2026-12-26
 
 Primera versión pública de **Fog Shader — Caminata en el anillo brumoso**: una escena 3D que corre directamente en el navegador, con una cámara que camina en bucle por un camino circular mientras los árboles y rocas aparecen y desaparecen en la niebla.

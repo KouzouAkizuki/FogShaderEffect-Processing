@@ -8,7 +8,7 @@ El proyecto se publica bajo **AGPL-3.0** (ver [`LICENSE`](LICENSE)). Al contribu
 
 ## Cómo correr el proyecto localmente
 
-No hay instalación ni build: la app es una página estática que necesita un servidor (los módulos y las texturas no funcionan bien vía `file://`).
+No hay instalación ni build, pero **hace falta un servidor estático**: la app usa ES modules y estos se bloquean vía `file://` por CORS.
 
 ```sh
 # desde la raíz del repo
@@ -23,19 +23,21 @@ Abre `http://localhost:8000` (o el puerto que indique `serve`). Requiere un nave
 
 ## Convenciones del proyecto
 
-### 1. Orden de los `<script>`
+### 1. Estructura de módulos (ESM)
 
-Los scripts se cargan como _scripts clásicos_ (sin `type="module"`) **en orden de dependencias**, y cada uno depende de los anteriores:
+La app usa **ES modules**: [`src/index.html`](src/index.html) carga p5.js como script clásico vendorizado y [`src/main.js`](src/main.js) como `<script type="module">`, que es el único punto de entrada. El resto de los módulos se conectan con `import` / `export` explícitos:
 
-1. [`libraries/p5.min.js`](src/libraries/p5.min.js) — la librería (siempre primero)
-2. [`config.js`](src/config.js) — constantes y estado global
-3. [`fog.js`](src/fog.js) — shader de niebla
-4. [`textures.js`](src/textures.js) — texturas procedurales
-5. [`entities.js`](src/entities.js) — entidades y generación de escena
-6. [`ui.js`](src/ui.js) — interfaz de niebla
-7. [`main.js`](src/main.js) — orquestación (`setup` / `draw`)
+1. [`libraries/p5.min.js`](src/libraries/p5.min.js) — la librería (script clásico, **vendorizado**, no editar)
+2. [`main.js`](src/main.js) — punto de entrada: orquesta `setup` / `draw` / `windowResized` y publica el hook de pruebas
+3. [`config.js`](src/config.js) — constantes y estado de módulo (`fogNear` / `fogFar` con sus setters)
+4. [`fog.js`](src/fog.js) — shader de niebla
+5. [`textures.js`](src/textures.js) — texturas procedurales
+6. [`entities.js`](src/entities.js) — entidades y generación de escena
+7. [`ui.js`](src/ui.js) — interfaz de niebla
 
-Si añades un archivo nuevo, insértalo en la posición que le corresponda por dependencias y actualiza la tabla de [`README.md`](README.md) y de [`docs/documentacion.md`](docs/documentacion.md).
+**No hay orden de carga manual ni `?v=N`**: el navegador resuelve el grafo de dependencias solo a partir de los `import`. Si añades un archivo nuevo, créalo como módulo, expórtalo e impórtalo desde quien lo consuma, y actualiza el grafo de [`docs/documentacion.md`](docs/documentacion.md).
+
+> **Ojo con `file://`:** los módulos no funcionan abriendo el HTML directamente (CORS). Siempre con servidor estático (ver [Cómo correr el proyecto localmente](#cómo-correr-el-proyecto-localmente)).
 
 ### 2. El sintonizado vive en `config.js`
 
@@ -47,15 +49,9 @@ Para opciones que dependen del dispositivo, usa el patrón ya existente:
 const GROUND_DETAIL = IS_MOBILE ? 16 : 32;
 ```
 
-### 3. Bump de `?v=N` al cambiar un archivo
+### 3. Caché: ya no hay bump manual
 
-Los `<script>` de [`src/index.html`](src/index.html) llevan una query `?v=N` para invalidar la caché del navegador en GitHub Pages. **Si modificas un archivo `.js` de `src/`, sube el `?v=` de ese script** en `index.html`:
-
-```html
-<script language="javascript" type="text/javascript" src="config.js?v=11"></script>
-```
-
-Sin el bump, los usuarios que ya visits la demo pueden seguir ejecutando la versión vieja en caché.
+Antes cada `<script>` llevaba una query `?v=N` para invalidar la caché y había que subirla a mano en cada cambio. Con ES modules **eso desapareció**: el navegador gestiona la caché por URL y los módulos se sirven sin query. No hace falta ningún paso extra al modificar un `.js` de `src/`.
 
 ### 4. Commits en español, Conventional Commits
 

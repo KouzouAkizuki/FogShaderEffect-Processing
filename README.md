@@ -55,31 +55,31 @@ Escena 3D que corre **directamente en el navegador**: una cámara camina en bucl
     ├── index.html
     ├── libraries/
     │   └── p5.min.js           # vendorizado (p5.js 1.10.0)
+    ├── main.js                 # punto de entrada ESM (setup / draw)
     ├── config.js
     ├── fog.js
     ├── textures.js
     ├── entities.js
-    ├── ui.js
-    └── main.js
+    └── ui.js
 ```
 
-Los `<script>` de [`index.html`](src/index.html:10) se cargan **en orden de dependencias** y con query `?v=N` para forzar recarga de caché en cada versión:
+La app es una **página de un solo módulo de entrada**: [`index.html`](src/index.html) carga p5.js como script clásico vendorizado y [`main.js`](src/main.js) como `<script type="module">`. El resto de los archivos se conectan con `import` / `export` explícitos, así que **no hay orden de carga manual ni `?v=N`**:
 
-| Orden | Archivo                                          | Rol                              |
-| ----- | ------------------------------------------------ | -------------------------------- |
-| 1     | [`libraries/p5.min.js`](src/libraries/p5.min.js) | Librería gráfica                 |
-| 2     | [`config.js`](src/config.js)                     | Constantes y estado global       |
-| 3     | [`fog.js`](src/fog.js)                           | Shader de niebla                 |
-| 4     | [`textures.js`](src/textures.js)                 | Texturas procedurales            |
-| 5     | [`entities.js`](src/entities.js)                 | Entidades y generación de escena |
-| 6     | [`ui.js`](src/ui.js)                             | Interfaz de niebla               |
-| 7     | [`main.js`](src/main.js)                         | Orquestación (setup / draw)      |
+| Archivo                                          | Rol                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------ |
+| [`libraries/p5.min.js`](src/libraries/p5.min.js) | Librería gráfica (script clásico, **vendorizado**)                 |
+| [`main.js`](src/main.js)                         | Punto de entrada ESM: orquestación (`setup` / `draw`) + hook tests |
+| [`config.js`](src/config.js)                     | Constantes y estado de módulo                                      |
+| [`fog.js`](src/fog.js)                           | Shader de niebla                                                   |
+| [`textures.js`](src/textures.js)                 | Texturas procedurales                                              |
+| [`entities.js`](src/entities.js)                 | Entidades y generación de escena                                   |
+| [`ui.js`](src/ui.js)                             | Interfaz de niebla                                                 |
 
 > La carpeta [`src/`](src/) **es la raíz del sitio publicado**: los paths relativos dentro de [`index.html`](src/index.html) asumen que se sirve desde ahí.
 
 ## Correr localmente
 
-Cualquier servidor estático (o simplemente abrir [`src/index.html`](src/index.html)):
+Cualquier servidor estático (los módulos **no** funcionan abriendo [`src/index.html`](src/index.html) directamente: `file://` los bloquea por CORS):
 
 ```sh
 npx serve src
