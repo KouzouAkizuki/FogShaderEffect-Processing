@@ -8,3 +8,7 @@ node_modules/
 coverage/
 playwright-report/
 test-results/
+
+# Informes generados por la bancada de rendimiento (Etapa 8)
+bench-*.json
+bench-*.png
